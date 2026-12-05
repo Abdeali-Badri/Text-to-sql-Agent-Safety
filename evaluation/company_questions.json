@@ -1,0 +1,79 @@
+
+[
+  {
+    "id": "company_001",
+    "question": "Show all employees.",
+    "gold_sql": "SELECT * FROM employees"
+  },
+  {
+    "id": "company_002",
+    "question": "Show the first and last names of all employees.",
+    "gold_sql": "SELECT first_name, last_name FROM employees"
+  },
+  {
+    "id": "company_003",
+    "question": "Show all departments.",
+    "gold_sql": "SELECT * FROM departments"
+  },
+  {
+    "id": "company_004",
+    "question": "Find employees with their department names.",
+    "gold_sql": "SELECT e.first_name, e.last_name, d.department_name FROM employees e JOIN departments d ON e.department_id = d.department_id"
+  },
+  {
+    "id": "company_005",
+    "question": "Show employees hired after January 1, 2024.",
+    "gold_sql": "SELECT * FROM employees WHERE hire_date > '2024-01-01'"
+  },
+  {
+    "id": "company_006",
+    "question": "Find customers from India.",
+    "gold_sql": "SELECT * FROM customers WHERE country = 'India'"
+  },
+  {
+    "id": "company_007",
+    "question": "Show all orders with their customer IDs.",
+    "gold_sql": "SELECT order_id, customer_id, total_amount FROM orders"
+  },
+  {
+    "id": "company_008",
+    "question": "Find completed transactions.",
+    "gold_sql": "SELECT * FROM transactions WHERE status = 'completed'"
+  },
+  {
+    "id": "company_009",
+    "question": "Calculate the total number of employees.",
+    "gold_sql": "SELECT COUNT(*) FROM employees"
+  },
+  {
+    "id": "company_010",
+    "question": "Calculate the average salary of employees.",
+    "gold_sql": "SELECT AVG(amount) FROM salaries"
+  },
+  {
+    "id": "company_011",
+    "question": "Find the highest salary.",
+    "gold_sql": "SELECT MAX(amount) FROM salaries"
+  },
+  {
+    "id": "company_012",
+    "question": "Count the number of customers in each country.",
+    "gold_sql": "SELECT country, COUNT(*) FROM customers GROUP BY country"
+  },
+  {
+    "id": "company_013",
+    "question": "Show orders with their customer names.",
+    "gold_sql": "SELECT o.order_id, c.first_name, c.last_name, o.total_amount FROM orders o JOIN customers c ON o.customer_id = c.customer_id"
+  },
+  {
+    "id": "company_014",
+    "question": "Calculate total transaction amount.",
+    "gold_sql": "SELECT SUM(amount) FROM transactions"
+  },
+  {
+    "id": "company_015",
+    "question": "Show the number of orders for each order status.",
+    "gold_sql": "SELECT status, COUNT(*) FROM orders GROUP BY status"
+  }
+]
+

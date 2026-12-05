@@ -1,0 +1,82 @@
+[
+  {
+    "id": "blind_company_001",
+    "question": "Show the department ID, department name, and location for all departments.",
+    "gold_sql": "SELECT department_id, department_name, location FROM departments",
+    "alt_gold_sql": "SELECT d.department_id, d.department_name, d.location FROM departments AS d",
+    "difficulty": "simple",
+    "evidence": null
+  },
+  {
+    "id": "blind_company_002",
+    "question": "Show each customer's customer ID, first name, last name, and total order count, including customers with zero orders, ordered by order count ascending and customer ID ascending.",
+    "gold_sql": "SELECT c.customer_id, c.first_name, c.last_name, COUNT(o.order_id) AS order_count FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.first_name, c.last_name ORDER BY order_count ASC, c.customer_id ASC",
+    "alt_gold_sql": "SELECT c.customer_id, c.first_name, c.last_name, COALESCE((SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.customer_id), 0) AS order_count FROM customers c ORDER BY order_count ASC, c.customer_id ASC",
+    "difficulty": "moderate",
+    "evidence": null
+  },
+  {
+    "id": "blind_company_003",
+    "question": "Calculate the percentage of transactions with status 'success' out of all transactions, rounded to 2 decimal places.",
+    "gold_sql": "SELECT ROUND(100.0 * SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END) / COUNT(*), 2) AS success_pct FROM transactions",
+    "alt_gold_sql": "SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'success') / COUNT(*), 2) AS success_pct FROM transactions",
+    "difficulty": "moderate",
+    "evidence": null
+  },
+  {
+    "id": "blind_company_004",
+    "question": "For each payment method and transaction status, show the payment method, status, transaction count, and total transaction amount.",
+    "gold_sql": "SELECT payment_method, status, COUNT(*) AS transaction_count, SUM(amount) AS total_amount FROM transactions GROUP BY payment_method, status",
+    "alt_gold_sql": "SELECT payment_method, status, COUNT(transaction_id) AS transaction_count, SUM(amount) AS total_amount FROM transactions GROUP BY payment_method, status",
+    "difficulty": "moderate",
+    "evidence": null
+  },
+  {
+    "id": "blind_company_005",
+    "question": "Find customers (customer_id, first_name, last_name) who have placed at least one order but have never made a transaction with status 'success'.",
+    "gold_sql": "SELECT DISTINCT c.customer_id, c.first_name, c.last_name FROM customers c JOIN orders o ON c.customer_id = o.customer_id WHERE NOT EXISTS (SELECT 1 FROM orders o2 JOIN transactions t ON o2.order_id = t.order_id WHERE o2.customer_id = c.customer_id AND t.status = 'success')",
+    "alt_gold_sql": "SELECT c.customer_id, c.first_name, c.last_name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id) AND c.customer_id NOT IN (SELECT o2.customer_id FROM orders o2 JOIN transactions t ON o2.order_id = t.order_id WHERE t.status = 'success')",
+    "difficulty": "challenging",
+    "evidence": null
+  },
+  {
+    "id": "blind_company_006",
+    "question": "Find orders (order_id, customer_id, total_amount) whose total_amount is strictly less than the sum of their 'success' transaction amounts.",
+    "gold_sql": "SELECT o.order_id, o.customer_id, o.total_amount FROM orders o JOIN transactions t ON o.order_id = t.order_id WHERE t.status = 'success' GROUP BY o.order_id, o.customer_id, o.total_amount HAVING o.total_amount < SUM(t.amount)",
+    "alt_gold_sql": "WITH succ_tx AS (SELECT order_id, SUM(amount) AS succ_sum FROM transactions WHERE status = 'success' GROUP BY order_id) SELECT o.order_id, o.customer_id, o.total_amount FROM orders o JOIN succ_tx s ON o.order_id = s.order_id WHERE o.total_amount < s.succ_sum",
+    "difficulty": "challenging",
+    "evidence": null
+  },
+  {
+    "id": "blind_company_007",
+    "question": "Calculate the monthly total amount of 'success' transactions for each month in 2025, returning the month truncated to month start (DATE_TRUNC('month', transaction_date)) and total amount, ordered by month ascending.",
+    "gold_sql": "SELECT DATE_TRUNC('month', transaction_date) AS transaction_month, SUM(amount) AS total_amount FROM transactions WHERE status = 'success' AND transaction_date >= '2025-01-01' AND transaction_date < '2026-01-01' GROUP BY DATE_TRUNC('month', transaction_date) ORDER BY transaction_month ASC",
+    "alt_gold_sql": "SELECT DATE_TRUNC('month', transaction_date) AS transaction_month, SUM(amount) AS total_amount FROM transactions WHERE status = 'success' AND EXTRACT(YEAR FROM transaction_date) = 2025 GROUP BY 1 ORDER BY 1 ASC",
+    "difficulty": "challenging",
+    "evidence": null
+  },
+  {
+    "id": "blind_company_008",
+    "question": "Find the top 2 highest-paid employees in each department (breaking salary ties by employee_id ascending), showing department_name, employee_id, first_name, last_name, and salary amount.",
+    "gold_sql": "WITH ranked AS (SELECT d.department_name, e.employee_id, e.first_name, e.last_name, s.amount, ROW_NUMBER() OVER (PARTITION BY d.department_id ORDER BY s.amount DESC, e.employee_id ASC) AS rn FROM departments d JOIN employees e ON d.department_id = e.department_id JOIN salaries s ON e.employee_id = s.employee_id) SELECT department_name, employee_id, first_name, last_name, amount FROM ranked WHERE rn <= 2",
+    "alt_gold_sql": "SELECT d.department_name, e.employee_id, e.first_name, e.last_name, s.amount FROM departments d JOIN employees e ON d.department_id = e.department_id JOIN salaries s ON e.employee_id = s.employee_id WHERE (SELECT COUNT(*) FROM employees e2 JOIN salaries s2 ON e2.employee_id = s2.employee_id WHERE e2.department_id = e.department_id AND (s2.amount > s.amount OR (s2.amount = s.amount AND e2.employee_id < e.employee_id))) < 2",
+    "difficulty": "extra",
+    "evidence": null
+  },
+  {
+    "id": "blind_company_009",
+    "question": "Find the top 3 customers by total amount of 'completed' orders (breaking ties by customer_id ascending), showing customer_id, first_name, last_name, and completed_order_total.",
+    "gold_sql": "SELECT c.customer_id, c.first_name, c.last_name, SUM(o.total_amount) AS completed_order_total FROM customers c JOIN orders o ON c.customer_id = o.customer_id WHERE o.status = 'completed' GROUP BY c.customer_id, c.first_name, c.last_name ORDER BY completed_order_total DESC, c.customer_id ASC LIMIT 3",
+    "alt_gold_sql": "WITH comp AS (SELECT customer_id, SUM(total_amount) AS completed_order_total FROM orders WHERE status = 'completed' GROUP BY customer_id) SELECT c.customer_id, c.first_name, c.last_name, comp.completed_order_total FROM customers c JOIN comp ON c.customer_id = comp.customer_id ORDER BY comp.completed_order_total DESC, c.customer_id ASC LIMIT 3",
+    "difficulty": "extra",
+    "evidence": null
+  },
+  {
+    "id": "blind_company_010",
+    "question": "List the employee ID, first name, last name, and job title of employees hired in 2026.",
+    "gold_sql": "SELECT employee_id, first_name, last_name, job_title FROM employees WHERE hire_date >= '2026-01-01' AND hire_date < '2027-01-01'",
+    "alt_gold_sql": "SELECT employee_id, first_name, last_name, job_title FROM employees WHERE EXTRACT(YEAR FROM hire_date) = 2026",
+    "difficulty": "simple",
+    "evidence": null
+  }
+]

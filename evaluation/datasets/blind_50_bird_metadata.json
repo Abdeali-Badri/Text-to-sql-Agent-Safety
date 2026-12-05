@@ -1,0 +1,590 @@
+{
+  "blind_bird_001": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/california_schools/california_schools.sqlite",
+    "dialect": "sqlite",
+    "record_key": [],
+    "alternate_keys": [],
+    "required_columns": [
+      "active_charter_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "simple"
+    ],
+    "evidence": "Active schools have StatusType = 'Active'. Charter schools have Charter = 1.",
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT SUM(CASE WHEN County = 'Alameda' AND StatusType = 'Active' AND Charter = 1 THEN 1 ELSE 0 END) AS active_charter_count FROM schools"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_bird_002": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/california_schools/california_schools.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "CDSCode"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "CDSCode",
+      "School",
+      "total_avg_sat"
+    ],
+    "order_matters": true,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "moderate"
+    ],
+    "evidence": "Total average SAT score = AvgScrRead + AvgScrMath + AvgScrWrite.",
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH scores AS (SELECT cds, AvgScrRead + AvgScrMath + AvgScrWrite AS total_avg_sat FROM satscores WHERE AvgScrRead IS NOT NULL AND AvgScrMath IS NOT NULL AND AvgScrWrite IS NOT NULL) SELECT s.CDSCode, s.School, sc.total_avg_sat FROM schools s JOIN scores sc ON s.CDSCode = sc.cds WHERE s.County = 'Fresno' ORDER BY sc.total_avg_sat DESC, s.CDSCode ASC LIMIT 5"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_bird_003": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/card_games/card_games.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "borderColor"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "borderColor",
+      "legal_card_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "moderate"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH cmd_legal AS (SELECT DISTINCT uuid FROM legalities WHERE format = 'commander' AND status = 'Legal') SELECT c.borderColor, COUNT(DISTINCT c.uuid) AS legal_card_count FROM cards c JOIN cmd_legal cl ON c.uuid = cl.uuid GROUP BY c.borderColor"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_bird_004": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/card_games/card_games.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "code"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "code",
+      "name",
+      "avg_cmc"
+    ],
+    "order_matters": true,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "challenging"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH set_stats AS (SELECT setCode, AVG(convertedManaCost) AS avg_cmc, COUNT(*) AS card_cnt FROM cards GROUP BY setCode HAVING COUNT(*) >= 50) SELECT s.code, s.name, ss.avg_cmc FROM sets s JOIN set_stats ss ON s.code = ss.setCode ORDER BY ss.avg_cmc DESC, s.code ASC LIMIT 3"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_bird_005": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/codebase_community/codebase_community.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "Id"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "Id",
+      "DisplayName",
+      "badge_count"
+    ],
+    "order_matters": true,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "moderate"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH bcounts AS (SELECT UserId, COUNT(*) AS badge_count FROM badges GROUP BY UserId) SELECT u.Id, u.DisplayName, bc.badge_count FROM users u JOIN bcounts bc ON u.Id = bc.UserId ORDER BY bc.badge_count DESC, u.Id ASC LIMIT 5"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_bird_006": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/codebase_community/codebase_community.sqlite",
+    "dialect": "sqlite",
+    "record_key": [],
+    "alternate_keys": [],
+    "required_columns": [
+      "accepted_pct"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "challenging"
+    ],
+    "evidence": "Questions have PostTypeId = 1. Percentage = 100.0 * count of questions with non-null AcceptedAnswerId / total questions.",
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT ROUND(100.0 * COUNT(AcceptedAnswerId) / COUNT(*), 2) AS accepted_pct FROM posts WHERE PostTypeId = 1"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_bird_007": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/debit_card_specializing/debit_card_specializing.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "Segment"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "Segment",
+      "total_consumption"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "challenging"
+    ],
+    "evidence": "The year is the first 4 characters of yearmonth.Date (YYYYMM format).",
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT c.Segment, SUM(ym.Consumption) AS total_consumption FROM customers c JOIN yearmonth ym ON c.CustomerID = ym.CustomerID WHERE ym.Date BETWEEN '201301' AND '201312' GROUP BY c.Segment"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_bird_008": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/debit_card_specializing/debit_card_specializing.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "station_count"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "Country",
+      "Segment",
+      "station_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "simple"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT Country, Segment, COUNT(GasStationID) AS station_count FROM gasstations GROUP BY Country, Segment"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_bird_009": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/european_football_2/european_football_2.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "country_name"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "country_name",
+      "match_count",
+      "total_home_goals"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "challenging"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH mstats AS (SELECT country_id, COUNT(*) AS match_count, SUM(home_team_goal) AS total_home_goals FROM Match WHERE season = '2015/2016' GROUP BY country_id) SELECT c.name AS country_name, ms.match_count, ms.total_home_goals FROM Country c JOIN mstats ms ON c.id = ms.country_id"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_bird_010": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/european_football_2/european_football_2.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "team_api_id"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "team_api_id",
+      "team_long_name",
+      "total_away_goals"
+    ],
+    "order_matters": true,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "extra"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH away_sums AS (SELECT away_team_api_id, SUM(away_team_goal) AS total_away_goals FROM Match WHERE season = '2014/2015' GROUP BY away_team_api_id) SELECT t.team_api_id, t.team_long_name, a.total_away_goals FROM Team t JOIN away_sums a ON t.team_api_id = a.away_team_api_id ORDER BY a.total_away_goals DESC, t.team_api_id ASC LIMIT 5"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_bird_011": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/financial/financial.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "status"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "status",
+      "avg_amount",
+      "loan_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "moderate"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT status, CAST(SUM(amount) AS REAL) / COUNT(*) AS avg_amount, COUNT(loan_id) AS loan_count FROM loan GROUP BY status"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_bird_012": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/financial/financial.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "region"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "region",
+      "account_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "challenging"
+    ],
+    "evidence": "In district, A3 is the region name.",
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT d.A3 AS region, COUNT(*) AS account_count FROM account a JOIN district d ON a.district_id = d.district_id GROUP BY d.A3"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_bird_013": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/formula_1/formula_1.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "constructorId"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "constructorId",
+      "name",
+      "total_points"
+    ],
+    "order_matters": true,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "moderate"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH pts AS (SELECT constructorId, SUM(points) AS total_points FROM results GROUP BY constructorId) SELECT c.constructorId, c.name, p.total_points FROM constructors c JOIN pts p ON c.constructorId = p.constructorId ORDER BY p.total_points DESC, c.constructorId ASC LIMIT 5"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_bird_014": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/formula_1/formula_1.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "driverId"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "driverId",
+      "forename",
+      "surname",
+      "win_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "extra"
+    ],
+    "evidence": "A race win corresponds to positionOrder = 1 in results.",
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH wins AS (SELECT driverId, COUNT(*) AS win_count FROM results WHERE positionOrder = 1 GROUP BY driverId HAVING COUNT(*) >= 20) SELECT d.driverId, d.forename, d.surname, w.win_count FROM drivers d JOIN wins w ON d.driverId = w.driverId ORDER BY w.win_count DESC, d.driverId ASC"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_bird_015": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/student_club/student_club.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "category"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "category",
+      "total_budgeted",
+      "total_spent"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "moderate"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT category, TOTAL(amount) AS total_budgeted, TOTAL(spent) AS total_spent FROM budget GROUP BY category"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_bird_016": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/student_club/student_club.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "member_id"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "member_id",
+      "first_name",
+      "last_name",
+      "total_cost"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "challenging"
+    ],
+    "evidence": "Approved expenses have approved = 'true'.",
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH app_exp AS (SELECT link_to_member, SUM(cost) AS total_cost FROM expense WHERE approved = 'true' GROUP BY link_to_member HAVING SUM(cost) > 500) SELECT m.member_id, m.first_name, m.last_name, ae.total_cost FROM member m JOIN app_exp ae ON m.member_id = ae.link_to_member"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_bird_017": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/superhero/superhero.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "alignment"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "alignment",
+      "hero_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "moderate"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT a.alignment, (SELECT COUNT(*) FROM superhero s WHERE s.alignment_id = a.id) AS hero_count FROM alignment a"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_bird_018": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/superhero/superhero.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "id"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "id",
+      "superhero_name",
+      "power_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "extra"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH pcnt AS (SELECT hero_id, COUNT(DISTINCT power_id) AS power_count FROM hero_power GROUP BY hero_id HAVING COUNT(DISTINCT power_id) > 15) SELECT s.id, s.superhero_name, p.power_count FROM superhero s JOIN pcnt p ON s.id = p.hero_id ORDER BY p.power_count DESC, s.id ASC"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_bird_019": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/thrombosis_prediction/thrombosis_prediction.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "SEX"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "SEX",
+      "patient_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "simple"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT SEX, COUNT(ID) AS patient_count FROM Patient GROUP BY SEX"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_bird_020": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/bird/dev_databases/toxicology/toxicology.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "label"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "label",
+      "avg_atoms_per_molecule"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "challenging"
+    ],
+    "evidence": "Label '+' indicates carcinogenic and '-' indicates non-carcinogenic.",
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH per_mol AS (SELECT m.molecule_id, m.label, COUNT(a.atom_id) AS atom_cnt FROM molecule m LEFT JOIN atom a ON m.molecule_id = a.molecule_id GROUP BY m.molecule_id, m.label) SELECT label, AVG(atom_cnt) AS avg_atoms_per_molecule FROM per_mol GROUP BY label"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  }
+}

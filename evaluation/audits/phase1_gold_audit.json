@@ -1,0 +1,928 @@
+{
+  "phase": "Phase 1 - Gold Audit (30 Final + 15 Development Questions)",
+  "timestamp_utc": "2026-12-05T14:02:35.668372+00:00",
+  "final_questions": {
+    "total_audited": 30,
+    "flag_counts": {
+      "tie_flaky": 1,
+      "vacuous": 1,
+      "latent": 2
+    },
+    "items": [
+      {
+        "id": "company_031",
+        "question": "Show each order with the customer's first name, last name, order date, and total amount.",
+        "gold_sql": "SELECT o.order_id, c.first_name, c.last_name, o.order_date, o.total_amount FROM orders o JOIN customers c ON o.customer_id = c.customer_id",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "order_id",
+            "first_name",
+            "last_name",
+            "order_date",
+            "total_amount"
+          ],
+          "row_count": 1000,
+          "elapsed_ms": 2.72,
+          "error": null
+        }
+      },
+      {
+        "id": "company_032",
+        "question": "Find employees whose salary is greater than 50000.",
+        "gold_sql": "SELECT e.employee_id, e.first_name, e.last_name, s.amount FROM employees e JOIN salaries s ON e.employee_id = s.employee_id WHERE s.amount > 50000",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "employee_id",
+            "first_name",
+            "last_name",
+            "amount"
+          ],
+          "row_count": 168,
+          "elapsed_ms": 2.28,
+          "error": null
+        }
+      },
+      {
+        "id": "company_033",
+        "question": "Calculate the total number of employees in each job title.",
+        "gold_sql": "SELECT job_title, COUNT(*) AS employee_count FROM employees GROUP BY job_title",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "job_title",
+            "employee_count"
+          ],
+          "row_count": 167,
+          "elapsed_ms": 2.04,
+          "error": null
+        }
+      },
+      {
+        "id": "company_034",
+        "question": "Find the department with the largest number of employees.",
+        "gold_sql": "SELECT d.department_name, COUNT(e.employee_id) AS employee_count FROM departments d JOIN employees e ON d.department_id = e.department_id GROUP BY d.department_id, d.department_name ORDER BY employee_count DESC LIMIT 1",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "department_name",
+            "employee_count"
+          ],
+          "row_count": 1,
+          "elapsed_ms": 2.72,
+          "error": null
+        }
+      },
+      {
+        "id": "company_035",
+        "question": "Show the average salary for employees hired after January 1, 2023.",
+        "gold_sql": "SELECT AVG(s.amount) AS average_salary FROM employees e JOIN salaries s ON e.employee_id = s.employee_id WHERE e.hire_date > '2023-01-01'",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "average_salary"
+          ],
+          "row_count": 1,
+          "elapsed_ms": 2.2,
+          "error": null
+        }
+      },
+      {
+        "id": "company_036",
+        "question": "Find customers whose total order value is greater than 10000.",
+        "gold_sql": "SELECT c.customer_id, c.first_name, c.last_name, SUM(o.total_amount) AS total_order_value FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.first_name, c.last_name HAVING SUM(o.total_amount) > 10000",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "customer_id",
+            "first_name",
+            "last_name",
+            "total_order_value"
+          ],
+          "row_count": 223,
+          "elapsed_ms": 2.94,
+          "error": null
+        }
+      },
+      {
+        "id": "company_037",
+        "question": "Show the number of transactions for each transaction status.",
+        "gold_sql": "SELECT status, COUNT(*) AS transaction_count FROM transactions GROUP BY status",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "status",
+            "transaction_count"
+          ],
+          "row_count": 3,
+          "elapsed_ms": 1.55,
+          "error": null
+        }
+      },
+      {
+        "id": "company_038",
+        "question": "Find transactions with an amount greater than the average transaction amount.",
+        "gold_sql": "SELECT transaction_id, order_id, amount FROM transactions WHERE amount > (SELECT AVG(amount) FROM transactions)",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "transaction_id",
+            "order_id",
+            "amount"
+          ],
+          "row_count": 747,
+          "elapsed_ms": 1.84,
+          "error": null
+        }
+      },
+      {
+        "id": "company_039",
+        "question": "Calculate the total order value for customers in each city.",
+        "gold_sql": "SELECT c.city, SUM(o.total_amount) AS total_order_value FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.city",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "city",
+            "total_order_value"
+          ],
+          "row_count": 426,
+          "elapsed_ms": 3.31,
+          "error": null
+        }
+      },
+      {
+        "id": "company_040",
+        "question": "Show employees who earn the highest salary in their department.",
+        "gold_sql": "SELECT e.employee_id, e.first_name, e.last_name, d.department_name, s.amount FROM employees e JOIN departments d ON e.department_id = d.department_id JOIN salaries s ON e.employee_id = s.employee_id WHERE s.amount = (SELECT MAX(s2.amount) FROM employees e2 JOIN salaries s2 ON e2.employee_id = s2.employee_id WHERE e2.department_id = e.department_id)",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "employee_id",
+            "first_name",
+            "last_name",
+            "department_name",
+            "amount"
+          ],
+          "row_count": 8,
+          "elapsed_ms": 7.89,
+          "error": null
+        }
+      },
+      {
+        "id": "company_041",
+        "question": "Calculate the number of orders placed in each month.",
+        "gold_sql": "SELECT DATE_TRUNC('month', order_date) AS order_month, COUNT(*) AS order_count FROM orders GROUP BY DATE_TRUNC('month', order_date) ORDER BY order_month",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "order_month",
+            "order_count"
+          ],
+          "row_count": 25,
+          "elapsed_ms": 8.95,
+          "error": null
+        }
+      },
+      {
+        "id": "company_042",
+        "question": "Calculate the total transaction amount for each month.",
+        "gold_sql": "SELECT DATE_TRUNC('month', transaction_date) AS transaction_month, SUM(amount) AS total_amount FROM transactions GROUP BY DATE_TRUNC('month', transaction_date) ORDER BY transaction_month",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "transaction_month",
+            "total_amount"
+          ],
+          "row_count": 25,
+          "elapsed_ms": 1.69,
+          "error": null
+        }
+      },
+      {
+        "id": "company_043",
+        "question": "Find the earliest order date for each customer.",
+        "gold_sql": "SELECT customer_id, MIN(order_date) AS first_order_date FROM orders GROUP BY customer_id",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "customer_id",
+            "first_order_date"
+          ],
+          "row_count": 429,
+          "elapsed_ms": 1.89,
+          "error": null
+        }
+      },
+      {
+        "id": "company_044",
+        "question": "Find customers who have placed at least five orders.",
+        "gold_sql": "SELECT customer_id, COUNT(*) AS order_count FROM orders GROUP BY customer_id HAVING COUNT(*) >= 5",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "customer_id",
+            "order_count"
+          ],
+          "row_count": 20,
+          "elapsed_ms": 1.42,
+          "error": null
+        }
+      },
+      {
+        "id": "company_045",
+        "question": "Show the total salary expense for each department.",
+        "gold_sql": "SELECT d.department_name, SUM(s.amount) AS salary_expense FROM departments d JOIN employees e ON d.department_id = e.department_id JOIN salaries s ON e.employee_id = s.employee_id GROUP BY d.department_id, d.department_name",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "department_name",
+            "salary_expense"
+          ],
+          "row_count": 8,
+          "elapsed_ms": 4.05,
+          "error": null
+        }
+      },
+      {
+        "id": "company_046",
+        "question": "Find customers who have made at least one transaction greater than 1000.",
+        "gold_sql": "SELECT DISTINCT c.customer_id, c.first_name, c.last_name FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN transactions t ON o.order_id = t.order_id WHERE t.amount > 1000",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "customer_id",
+            "first_name",
+            "last_name"
+          ],
+          "row_count": 387,
+          "elapsed_ms": 3.72,
+          "error": null
+        }
+      },
+      {
+        "id": "company_047",
+        "question": "Calculate the average transaction amount for each payment method.",
+        "gold_sql": "SELECT payment_method, AVG(amount) AS average_transaction_amount FROM transactions GROUP BY payment_method",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "payment_method",
+            "average_transaction_amount"
+          ],
+          "row_count": 4,
+          "elapsed_ms": 1.39,
+          "error": null
+        }
+      },
+      {
+        "id": "company_048",
+        "question": "Find departments that have more than ten employees.",
+        "gold_sql": "SELECT d.department_name, COUNT(e.employee_id) AS employee_count FROM departments d JOIN employees e ON d.department_id = e.department_id GROUP BY d.department_id, d.department_name HAVING COUNT(e.employee_id) > 10",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "department_name",
+            "employee_count"
+          ],
+          "row_count": 8,
+          "elapsed_ms": 3.4,
+          "error": null
+        }
+      },
+      {
+        "id": "company_049",
+        "question": "Show all salary records effective after January 1, 2025.",
+        "gold_sql": "SELECT * FROM salaries WHERE effective_date > '2025-01-01'",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "salary_id",
+            "employee_id",
+            "amount",
+            "effective_date"
+          ],
+          "row_count": 188,
+          "elapsed_ms": 1.31,
+          "error": null
+        }
+      },
+      {
+        "id": "company_050",
+        "question": "Find the customer who has placed the most orders.",
+        "gold_sql": "SELECT c.customer_id, c.first_name, c.last_name, COUNT(o.order_id) AS order_count FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.first_name, c.last_name ORDER BY order_count DESC LIMIT 1",
+        "flags": [
+          "tie_flaky"
+        ],
+        "evidence": [
+          {
+            "type": "tie_at_limit",
+            "source": "gold",
+            "has_limit": true,
+            "limit": 1,
+            "tie_at_boundary": true,
+            "kth_order_keys": [
+              7
+            ],
+            "next_order_keys": [
+              7
+            ]
+          },
+          {
+            "type": "tie_at_limit",
+            "source": "candidate",
+            "has_limit": true,
+            "limit": 1,
+            "tie_at_boundary": true,
+            "kth_order_keys": [
+              7
+            ],
+            "next_order_keys": [
+              7
+            ]
+          }
+        ],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "customer_id",
+            "first_name",
+            "last_name",
+            "order_count"
+          ],
+          "row_count": 1,
+          "elapsed_ms": 2.57,
+          "error": null
+        }
+      },
+      {
+        "id": "company_051",
+        "question": "Calculate the total transaction amount for each customer.",
+        "gold_sql": "SELECT c.customer_id, c.first_name, c.last_name, SUM(t.amount) AS total_transaction_amount FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN transactions t ON o.order_id = t.order_id GROUP BY c.customer_id, c.first_name, c.last_name",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "customer_id",
+            "first_name",
+            "last_name",
+            "total_transaction_amount"
+          ],
+          "row_count": 394,
+          "elapsed_ms": 3.48,
+          "error": null
+        }
+      },
+      {
+        "id": "company_052",
+        "question": "Find orders whose total amount is higher than the average order amount.",
+        "gold_sql": "SELECT order_id, customer_id, total_amount FROM orders WHERE total_amount > (SELECT AVG(total_amount) FROM orders)",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "order_id",
+            "customer_id",
+            "total_amount"
+          ],
+          "row_count": 501,
+          "elapsed_ms": 1.64,
+          "error": null
+        }
+      },
+      {
+        "id": "company_053",
+        "question": "Show the number of employees hired in each year.",
+        "gold_sql": "SELECT EXTRACT(YEAR FROM hire_date) AS hire_year, COUNT(*) AS employee_count FROM employees GROUP BY EXTRACT(YEAR FROM hire_date) ORDER BY hire_year",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "hire_year",
+            "employee_count"
+          ],
+          "row_count": 6,
+          "elapsed_ms": 1.59,
+          "error": null
+        }
+      },
+      {
+        "id": "company_054",
+        "question": "Find customers who have never made a completed transaction.",
+        "gold_sql": "SELECT c.customer_id, c.first_name, c.last_name FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o JOIN transactions t ON o.order_id = t.order_id WHERE o.customer_id = c.customer_id AND t.status = 'completed')",
+        "flags": [
+          "vacuous"
+        ],
+        "evidence": [
+          {
+            "type": "zero_match_literal",
+            "table": "transactions",
+            "column": "status",
+            "literal": "completed",
+            "match_count": 0,
+            "sample_actual_values": [
+              "failed",
+              "pending",
+              "success"
+            ]
+          }
+        ],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "customer_id",
+            "first_name",
+            "last_name"
+          ],
+          "row_count": 500,
+          "elapsed_ms": 2.78,
+          "error": null
+        }
+      },
+      {
+        "id": "company_055",
+        "question": "Calculate the total number of orders and total revenue for each customer country.",
+        "gold_sql": "SELECT c.country, COUNT(o.order_id) AS order_count, SUM(o.total_amount) AS total_revenue FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.country",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "country",
+            "order_count",
+            "total_revenue"
+          ],
+          "row_count": 201,
+          "elapsed_ms": 3.35,
+          "error": null
+        }
+      },
+      {
+        "id": "company_056",
+        "question": "Find employees who earn more than the average salary in their own department.",
+        "gold_sql": "SELECT e.employee_id, e.first_name, e.last_name, s.amount FROM employees e JOIN salaries s ON e.employee_id = s.employee_id WHERE s.amount > (SELECT AVG(s2.amount) FROM employees e2 JOIN salaries s2 ON e2.employee_id = s2.employee_id WHERE e2.department_id = e.department_id)",
+        "flags": [
+          "latent"
+        ],
+        "evidence": [
+          {
+            "type": "latent_cardinality_assumption",
+            "child_table": "salaries",
+            "child_column": "employee_id",
+            "parent_table": "employees",
+            "max_rows_per_parent": 1,
+            "date_columns": [
+              "effective_date"
+            ],
+            "detail": "Table 'salaries' has non-unique FK 'employee_id' -> 'employees' and date column(s) ['effective_date'], with max=1 row(s) per parent in snapshot; temporal latest/history semantics or tie-breakers are latent/untested."
+          }
+        ],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "employee_id",
+            "first_name",
+            "last_name",
+            "amount"
+          ],
+          "row_count": 101,
+          "elapsed_ms": 6.46,
+          "error": null
+        }
+      },
+      {
+        "id": "company_057",
+        "question": "Show the latest salary record for every employee.",
+        "gold_sql": "SELECT DISTINCT ON (employee_id) employee_id, amount, effective_date FROM salaries ORDER BY employee_id, effective_date DESC, salary_id DESC",
+        "flags": [
+          "latent"
+        ],
+        "evidence": [
+          {
+            "type": "latent_cardinality_assumption",
+            "child_table": "salaries",
+            "child_column": "employee_id",
+            "parent_table": "employees",
+            "max_rows_per_parent": 1,
+            "date_columns": [
+              "effective_date"
+            ],
+            "detail": "Table 'salaries' has non-unique FK 'employee_id' -> 'employees' and date column(s) ['effective_date'], with max=1 row(s) per parent in snapshot; temporal latest/history semantics or tie-breakers are latent/untested."
+          }
+        ],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "employee_id",
+            "amount",
+            "effective_date"
+          ],
+          "row_count": 200,
+          "elapsed_ms": 1.44,
+          "error": null
+        }
+      },
+      {
+        "id": "company_058",
+        "question": "Calculate the number of orders for each order status in each month.",
+        "gold_sql": "SELECT DATE_TRUNC('month', order_date) AS order_month, status, COUNT(*) AS order_count FROM orders GROUP BY DATE_TRUNC('month', order_date), status ORDER BY order_month, status",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "order_month",
+            "status",
+            "order_count"
+          ],
+          "row_count": 100,
+          "elapsed_ms": 1.73,
+          "error": null
+        }
+      },
+      {
+        "id": "company_059",
+        "question": "Find customers whose total transaction amount is greater than 5000.",
+        "gold_sql": "SELECT c.customer_id, c.first_name, c.last_name, SUM(t.amount) AS total_transaction_amount FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN transactions t ON o.order_id = t.order_id GROUP BY c.customer_id, c.first_name, c.last_name HAVING SUM(t.amount) > 5000",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "customer_id",
+            "first_name",
+            "last_name",
+            "total_transaction_amount"
+          ],
+          "row_count": 357,
+          "elapsed_ms": 4.81,
+          "error": null
+        }
+      },
+      {
+        "id": "company_060",
+        "question": "Find the department with the highest average employee salary.",
+        "gold_sql": "SELECT d.department_name, AVG(s.amount) AS average_salary FROM departments d JOIN employees e ON d.department_id = e.department_id JOIN salaries s ON e.employee_id = s.employee_id GROUP BY d.department_id, d.department_name ORDER BY average_salary DESC LIMIT 1",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "department_name",
+            "average_salary"
+          ],
+          "row_count": 1,
+          "elapsed_ms": 3.19,
+          "error": null
+        }
+      }
+    ]
+  },
+  "development_questions": {
+    "total_audited": 15,
+    "flag_counts": {
+      "empty_result": 1,
+      "vacuous": 1
+    },
+    "items": [
+      {
+        "id": "company_001",
+        "question": "Show all employees.",
+        "gold_sql": "SELECT * FROM employees",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "employee_id",
+            "first_name",
+            "last_name",
+            "email",
+            "phone",
+            "department_id",
+            "hire_date",
+            "job_title"
+          ],
+          "row_count": 200,
+          "elapsed_ms": 1.56,
+          "error": null
+        }
+      },
+      {
+        "id": "company_002",
+        "question": "Show the first and last names of all employees.",
+        "gold_sql": "SELECT first_name, last_name FROM employees",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "first_name",
+            "last_name"
+          ],
+          "row_count": 200,
+          "elapsed_ms": 1.36,
+          "error": null
+        }
+      },
+      {
+        "id": "company_003",
+        "question": "Show all departments.",
+        "gold_sql": "SELECT * FROM departments",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "department_id",
+            "department_name",
+            "location"
+          ],
+          "row_count": 8,
+          "elapsed_ms": 1.22,
+          "error": null
+        }
+      },
+      {
+        "id": "company_004",
+        "question": "Find employees with their department names.",
+        "gold_sql": "SELECT e.first_name, e.last_name, d.department_name FROM employees e JOIN departments d ON e.department_id = d.department_id",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "first_name",
+            "last_name",
+            "department_name"
+          ],
+          "row_count": 200,
+          "elapsed_ms": 2.32,
+          "error": null
+        }
+      },
+      {
+        "id": "company_005",
+        "question": "Show employees hired after January 1, 2024.",
+        "gold_sql": "SELECT * FROM employees WHERE hire_date > '2024-01-01'",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "employee_id",
+            "first_name",
+            "last_name",
+            "email",
+            "phone",
+            "department_id",
+            "hire_date",
+            "job_title"
+          ],
+          "row_count": 110,
+          "elapsed_ms": 1.48,
+          "error": null
+        }
+      },
+      {
+        "id": "company_006",
+        "question": "Find customers from India.",
+        "gold_sql": "SELECT * FROM customers WHERE country = 'India'",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "customer_id",
+            "first_name",
+            "last_name",
+            "email",
+            "phone",
+            "city",
+            "country"
+          ],
+          "row_count": 2,
+          "elapsed_ms": 1.98,
+          "error": null
+        }
+      },
+      {
+        "id": "company_007",
+        "question": "Show all orders with their customer IDs.",
+        "gold_sql": "SELECT order_id, customer_id, total_amount FROM orders",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "order_id",
+            "customer_id",
+            "total_amount"
+          ],
+          "row_count": 1000,
+          "elapsed_ms": 1.56,
+          "error": null
+        }
+      },
+      {
+        "id": "company_008",
+        "question": "Find completed transactions.",
+        "gold_sql": "SELECT * FROM transactions WHERE status = 'completed'",
+        "flags": [
+          "empty_result",
+          "vacuous"
+        ],
+        "evidence": [
+          {
+            "type": "empty_result",
+            "row_count": 0
+          },
+          {
+            "type": "zero_match_literal",
+            "table": "transactions",
+            "column": "status",
+            "literal": "completed",
+            "match_count": 0,
+            "sample_actual_values": [
+              "failed",
+              "pending",
+              "success"
+            ]
+          }
+        ],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "transaction_id",
+            "order_id",
+            "transaction_date",
+            "amount",
+            "payment_method",
+            "status"
+          ],
+          "row_count": 0,
+          "elapsed_ms": 1.18,
+          "error": null
+        }
+      },
+      {
+        "id": "company_009",
+        "question": "Calculate the total number of employees.",
+        "gold_sql": "SELECT COUNT(*) FROM employees",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "count"
+          ],
+          "row_count": 1,
+          "elapsed_ms": 1.79,
+          "error": null
+        }
+      },
+      {
+        "id": "company_010",
+        "question": "Calculate the average salary of employees.",
+        "gold_sql": "SELECT AVG(amount) FROM salaries",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "avg"
+          ],
+          "row_count": 1,
+          "elapsed_ms": 1.0,
+          "error": null
+        }
+      },
+      {
+        "id": "company_011",
+        "question": "Find the highest salary.",
+        "gold_sql": "SELECT MAX(amount) FROM salaries",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "max"
+          ],
+          "row_count": 1,
+          "elapsed_ms": 1.55,
+          "error": null
+        }
+      },
+      {
+        "id": "company_012",
+        "question": "Count the number of customers in each country.",
+        "gold_sql": "SELECT country, COUNT(*) FROM customers GROUP BY country",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "country",
+            "count"
+          ],
+          "row_count": 213,
+          "elapsed_ms": 1.36,
+          "error": null
+        }
+      },
+      {
+        "id": "company_013",
+        "question": "Show orders with their customer names.",
+        "gold_sql": "SELECT o.order_id, c.first_name, c.last_name, o.total_amount FROM orders o JOIN customers c ON o.customer_id = c.customer_id",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "order_id",
+            "first_name",
+            "last_name",
+            "total_amount"
+          ],
+          "row_count": 1000,
+          "elapsed_ms": 3.08,
+          "error": null
+        }
+      },
+      {
+        "id": "company_014",
+        "question": "Calculate total transaction amount.",
+        "gold_sql": "SELECT SUM(amount) FROM transactions",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "sum"
+          ],
+          "row_count": 1,
+          "elapsed_ms": 1.22,
+          "error": null
+        }
+      },
+      {
+        "id": "company_015",
+        "question": "Show the number of orders for each order status.",
+        "gold_sql": "SELECT status, COUNT(*) FROM orders GROUP BY status",
+        "flags": [],
+        "evidence": [],
+        "gold_execution": {
+          "status": "ok",
+          "columns": [
+            "status",
+            "count"
+          ],
+          "row_count": 4,
+          "elapsed_ms": 1.25,
+          "error": null
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,282 @@
+[
+  {
+    "id": "log_hard_001",
+    "category": "Complex multi-table JOINs",
+    "reasoning": "Joins shipments with customers, origin warehouse, drivers, driver home warehouse (second warehouses alias), and vehicles to surface cross-warehouse and non-primary-vehicle dispatch anomalies.",
+    "question": "Find all shipments whose assigned driver has a different home warehouse than the shipment's origin warehouse and whose assigned vehicle differs from the driver's primary vehicle; return shipment ID, tracking number, customer company name, origin warehouse code, driver employee code, driver home warehouse code, and shipment vehicle plate number.",
+    "gold_sql": "SELECT sh.shipment_id, sh.tracking_number, c.company_name, ow.warehouse_code AS origin_warehouse_code, d.employee_code, dw.warehouse_code AS driver_home_warehouse_code, v.plate_number FROM shipments sh JOIN customers c ON c.customer_id = sh.customer_id JOIN warehouses ow ON ow.warehouse_id = sh.origin_warehouse_id JOIN drivers d ON d.driver_id = sh.driver_id JOIN warehouses dw ON dw.warehouse_id = d.home_warehouse_id JOIN vehicles v ON v.vehicle_id = sh.vehicle_id WHERE d.home_warehouse_id <> sh.origin_warehouse_id AND d.primary_vehicle_id IS NOT NULL AND sh.vehicle_id <> d.primary_vehicle_id"
+  },
+  {
+    "id": "log_hard_002",
+    "category": "Complex multi-table JOINs",
+    "reasoning": "Traverses six tables (returns -> customers, shipment_items -> shipments, products -> suppliers) to attribute damaged and defective returns back to source suppliers.",
+    "question": "Show all returns caused by 'damaged_in_transit' or 'defective', returning return ID, RMA number, customer company name, shipment tracking number, product SKU, primary supplier name, return quantity, and refund amount.",
+    "gold_sql": "SELECT r.return_id, r.rma_number, c.company_name, sh.tracking_number, p.sku, sup.supplier_name, r.return_qty, r.refund_amount FROM returns r JOIN customers c ON c.customer_id = r.customer_id JOIN shipment_items si ON si.shipment_item_id = r.shipment_item_id JOIN shipments sh ON sh.shipment_id = si.shipment_id JOIN products p ON p.product_id = si.product_id JOIN suppliers sup ON sup.supplier_id = p.primary_supplier_id WHERE r.return_reason IN ('damaged_in_transit', 'defective')"
+  },
+  {
+    "id": "log_hard_003",
+    "category": "Complex multi-table JOINs",
+    "reasoning": "Joins delivery_events, shipments, and two aliases of warehouses to detect cross-hub transit scans occurring at a different facility than the origin warehouse.",
+    "question": "Find shipments that recorded an 'arrived_hub' delivery event at a facility warehouse different from their origin warehouse; return distinct shipment ID, tracking number, origin warehouse code, hub warehouse code, and hub city.",
+    "gold_sql": "SELECT DISTINCT sh.shipment_id, sh.tracking_number, ow.warehouse_code AS origin_warehouse_code, hw.warehouse_code AS hub_warehouse_code, hw.city AS hub_city FROM delivery_events de JOIN shipments sh ON sh.shipment_id = de.shipment_id JOIN warehouses ow ON ow.warehouse_id = sh.origin_warehouse_id JOIN warehouses hw ON hw.warehouse_id = de.facility_warehouse_id WHERE de.event_type = 'arrived_hub' AND de.facility_warehouse_id <> sh.origin_warehouse_id"
+  },
+  {
+    "id": "log_hard_004",
+    "category": "Complex multi-table JOINs",
+    "reasoning": "Joins purchase_orders across suppliers, warehouses, and products to audit unit cost discrepancies between contracted PO price and current product catalog cost.",
+    "question": "List purchase orders whose PO unit cost differs from the product's current catalog unit cost, showing purchase order ID, PO number, supplier name, warehouse code, product SKU, PO unit cost, and catalog unit cost.",
+    "gold_sql": "SELECT po.purchase_order_id, po.po_number, sup.supplier_name, w.warehouse_code, p.sku, po.unit_cost AS po_unit_cost, p.unit_cost AS catalog_unit_cost FROM purchase_orders po JOIN suppliers sup ON sup.supplier_id = po.supplier_id JOIN warehouses w ON w.warehouse_id = po.warehouse_id JOIN products p ON p.product_id = po.product_id WHERE po.unit_cost <> p.unit_cost"
+  },
+  {
+    "id": "log_hard_005",
+    "category": "Complex multi-table JOINs",
+    "reasoning": "Joins five tables to aggregate item weight across shipment lines and compute payload utilization relative to assigned heavy truck capacity.",
+    "question": "For every delivered shipment assigned to a 'Semi-Truck' or 'Box Truck', calculate total cargo weight in kg (sum of quantity multiplied by product weight_kg, rounded to 3 decimal places) and payload utilization percentage (100.0 * total_weight / max_payload_kg, rounded to 2 decimal places); return shipment ID, tracking number, vehicle plate number, driver full name, total cargo weight kg, max payload kg, and utilization percentage.",
+    "gold_sql": "SELECT sh.shipment_id, sh.tracking_number, v.plate_number, d.full_name, ROUND(SUM(si.quantity * p.weight_kg), 3) AS total_cargo_weight_kg, v.max_payload_kg, ROUND(100.0 * SUM(si.quantity * p.weight_kg) / v.max_payload_kg, 2) AS utilization_pct FROM shipments sh JOIN shipment_items si ON si.shipment_id = sh.shipment_id JOIN products p ON p.product_id = si.product_id JOIN vehicles v ON v.vehicle_id = sh.vehicle_id JOIN drivers d ON d.driver_id = sh.driver_id WHERE sh.status = 'delivered' AND v.vehicle_type IN ('Semi-Truck', 'Box Truck') GROUP BY sh.shipment_id, sh.tracking_number, v.plate_number, d.full_name, v.max_payload_kg"
+  },
+  {
+    "id": "log_hard_006",
+    "category": "Complex multi-table JOINs",
+    "reasoning": "Joins warehouses, inventory_transactions, products, and suppliers to compute distinct supplier diversity and net stock units per warehouse and category.",
+    "question": "For each warehouse and product category having strictly positive net inventory movement, show warehouse ID, warehouse code, product category, count of distinct primary suppliers involved, and total net inventory units.",
+    "gold_sql": "SELECT w.warehouse_id, w.warehouse_code, p.category, COUNT(DISTINCT sup.supplier_id) AS supplier_count, SUM(it.quantity_delta) AS net_units FROM warehouses w JOIN inventory_transactions it ON it.warehouse_id = w.warehouse_id JOIN products p ON p.product_id = it.product_id JOIN suppliers sup ON sup.supplier_id = p.primary_supplier_id GROUP BY w.warehouse_id, w.warehouse_code, p.category HAVING SUM(it.quantity_delta) > 0"
+  },
+  {
+    "id": "log_hard_007",
+    "category": "Complex multi-table JOINs",
+    "reasoning": "Joins customers, non-cancelled shipments, shipment_items, and products to cross-tabulate distinct customer reach, distinct shipments, units shipped, and revenue per segment and category.",
+    "question": "Break down non-cancelled shipment demand by customer segment and product category, returning segment, category, distinct customer count, distinct shipment count, total units shipped, and total line revenue.",
+    "gold_sql": "SELECT c.segment, p.category, COUNT(DISTINCT c.customer_id) AS customer_count, COUNT(DISTINCT sh.shipment_id) AS shipment_count, SUM(si.quantity) AS total_units, SUM(si.line_total) AS total_revenue FROM customers c JOIN shipments sh ON sh.customer_id = c.customer_id JOIN shipment_items si ON si.shipment_id = sh.shipment_id JOIN products p ON p.product_id = si.product_id WHERE sh.status <> 'cancelled' GROUP BY c.segment, p.category"
+  },
+  {
+    "id": "log_hard_008",
+    "category": "Multiple CTEs and analytical queries",
+    "reasoning": "Separates received PO spend, non-cancelled shipped product revenue, and product return refunds into three independent CTEs before left-joining to suppliers so multi-granularity metrics do not multiply.",
+    "question": "For every supplier (including suppliers with zero activity, returning 0 when missing), compute total received purchase order spend, total non-cancelled shipped item revenue for their supplied products, and total return refund amount on their supplied products; return supplier ID, supplier code, supplier name, PO spend, shipped revenue, and refund total.",
+    "gold_sql": "WITH supplier_po_spend AS (SELECT supplier_id, COALESCE(SUM(total_cost), 0) AS po_spend FROM purchase_orders WHERE status = 'received' GROUP BY supplier_id), supplier_sales AS (SELECT p.primary_supplier_id AS supplier_id, COALESCE(SUM(si.line_total), 0) AS shipped_revenue FROM shipment_items si JOIN shipments sh ON sh.shipment_id = si.shipment_id JOIN products p ON p.product_id = si.product_id WHERE sh.status <> 'cancelled' GROUP BY p.primary_supplier_id), supplier_refunds AS (SELECT p.primary_supplier_id AS supplier_id, COALESCE(SUM(r.refund_amount), 0) AS refund_total FROM returns r JOIN shipment_items si ON si.shipment_item_id = r.shipment_item_id JOIN products p ON p.product_id = si.product_id GROUP BY p.primary_supplier_id) SELECT sup.supplier_id, sup.supplier_code, sup.supplier_name, COALESCE(po.po_spend, 0) AS po_spend, COALESCE(sa.shipped_revenue, 0) AS shipped_revenue, COALESCE(rf.refund_total, 0) AS refund_total FROM suppliers sup LEFT JOIN supplier_po_spend po ON po.supplier_id = sup.supplier_id LEFT JOIN supplier_sales sa ON sa.supplier_id = sup.supplier_id LEFT JOIN supplier_refunds rf ON rf.supplier_id = sup.supplier_id"
+  },
+  {
+    "id": "log_hard_009",
+    "category": "Multiple CTEs and analytical queries",
+    "reasoning": "Isolates shipment-level freight, line-item gross sales, and return refunds into three segment-level CTEs before combining them, preventing fan-out multiplication of freight costs.",
+    "question": "Compute for each customer segment its total non-cancelled shipped item sales (gross sales), total non-cancelled freight cost, total return refunds (0 if none), and net revenue (gross sales minus total refunds), sorted from highest net revenue to lowest.",
+    "gold_sql": "WITH seg_freight AS (SELECT c.segment, COALESCE(SUM(sh.freight_cost), 0) AS total_freight FROM customers c JOIN shipments sh ON sh.customer_id = c.customer_id WHERE sh.status <> 'cancelled' GROUP BY c.segment), seg_sales AS (SELECT c.segment, COALESCE(SUM(si.line_total), 0) AS gross_sales FROM customers c JOIN shipments sh ON sh.customer_id = c.customer_id JOIN shipment_items si ON si.shipment_id = sh.shipment_id WHERE sh.status <> 'cancelled' GROUP BY c.segment), seg_refunds AS (SELECT c.segment, COALESCE(SUM(r.refund_amount), 0) AS total_refunds FROM customers c JOIN returns r ON r.customer_id = c.customer_id GROUP BY c.segment) SELECT sf.segment, ss.gross_sales, sf.total_freight, COALESCE(sr.total_refunds, 0) AS total_refunds, (ss.gross_sales - COALESCE(sr.total_refunds, 0)) AS net_revenue FROM seg_freight sf JOIN seg_sales ss ON ss.segment = sf.segment LEFT JOIN seg_refunds sr ON sr.segment = sf.segment ORDER BY net_revenue DESC"
+  },
+  {
+    "id": "log_hard_010",
+    "category": "Multiple CTEs and analytical queries",
+    "reasoning": "Aggregates net inventory, inbound PO receipts, and positive outbound shipments in a CTE per warehouse-product pair, then compares net stock against product reorder_level.",
+    "question": "Identify warehouse and product pairs whose current net inventory stock is strictly positive yet below the product's reorder level, showing warehouse ID, warehouse code, product ID, SKU, current stock, reorder level, total inbound PO units, and total outbound shipped units (as a positive count).",
+    "gold_sql": "WITH stock_movements AS (SELECT it.warehouse_id, it.product_id, SUM(it.quantity_delta) AS current_stock, SUM(CASE WHEN it.tx_type = 'inbound_po' THEN it.quantity_delta ELSE 0 END) AS inbound_units, SUM(CASE WHEN it.tx_type = 'outbound_shipment' THEN ABS(it.quantity_delta) ELSE 0 END) AS outbound_units FROM inventory_transactions it GROUP BY it.warehouse_id, it.product_id) SELECT w.warehouse_id, w.warehouse_code, p.product_id, p.sku, sm.current_stock, p.reorder_level, sm.inbound_units, sm.outbound_units FROM stock_movements sm JOIN warehouses w ON w.warehouse_id = sm.warehouse_id JOIN products p ON p.product_id = sm.product_id WHERE sm.current_stock > 0 AND sm.current_stock < p.reorder_level"
+  },
+  {
+    "id": "log_hard_011",
+    "category": "Multiple CTEs and analytical queries",
+    "reasoning": "Chains three dependent CTEs to compute customer revenue, segment totals, and per-segment top revenue ranking with percentage share of segment sales.",
+    "question": "Find the top-spending customer(s) in each customer segment by non-cancelled shipped item revenue along with their percentage share of the segment's total sales rounded to 2 decimal places; return segment, customer ID, account code, company name, customer sales, segment sales, and segment share percentage.",
+    "gold_sql": "WITH cust_sales AS (SELECT c.segment, c.customer_id, c.account_code, c.company_name, SUM(si.line_total) AS customer_sales FROM customers c JOIN shipments sh ON sh.customer_id = c.customer_id JOIN shipment_items si ON si.shipment_id = sh.shipment_id WHERE sh.status <> 'cancelled' GROUP BY c.segment, c.customer_id, c.account_code, c.company_name), seg_totals AS (SELECT segment, SUM(customer_sales) AS segment_sales FROM cust_sales GROUP BY segment), ranked AS (SELECT cs.segment, cs.customer_id, cs.account_code, cs.company_name, cs.customer_sales, st.segment_sales, ROUND(100.0 * cs.customer_sales / st.segment_sales, 2) AS segment_share_pct, RANK() OVER (PARTITION BY cs.segment ORDER BY cs.customer_sales DESC) AS rnk FROM cust_sales cs JOIN seg_totals st ON st.segment = cs.segment) SELECT segment, customer_id, account_code, company_name, customer_sales, segment_sales, segment_share_pct FROM ranked WHERE rnk = 1"
+  },
+  {
+    "id": "log_hard_012",
+    "category": "Multiple CTEs and analytical queries",
+    "reasoning": "Aggregates received purchase order receipt counts, spend, delay days, and on-time counts in a CTE before left-joining all warehouses so empty warehouses are preserved cleanly.",
+    "question": "For every warehouse (including warehouses with zero received purchase orders), show warehouse ID, warehouse code, warehouse name, count of received POs (0 if none), total received PO cost (0 if none), average receipt delay in days relative to expected_date (received_date minus expected_date rounded to 2 decimal places, NULL if no received POs), and on-time received PO count (received_date <= expected_date, 0 if none).",
+    "gold_sql": "WITH po_stats AS (SELECT warehouse_id, COUNT(*) AS received_po_count, COALESCE(SUM(total_cost), 0) AS received_po_cost, ROUND(AVG((received_date - expected_date)::numeric), 2) AS avg_receipt_delay_days, COUNT(*) FILTER (WHERE received_date <= expected_date) AS on_time_po_count FROM purchase_orders WHERE status = 'received' AND received_date IS NOT NULL GROUP BY warehouse_id) SELECT w.warehouse_id, w.warehouse_code, w.warehouse_name, COALESCE(ps.received_po_count, 0) AS received_po_count, COALESCE(ps.received_po_cost, 0) AS received_po_cost, ps.avg_receipt_delay_days, COALESCE(ps.on_time_po_count, 0) AS on_time_po_count FROM warehouses w LEFT JOIN po_stats ps ON ps.warehouse_id = w.warehouse_id"
+  },
+  {
+    "id": "log_hard_013",
+    "category": "Multiple CTEs and analytical queries",
+    "reasoning": "Builds a two-CTE scorecard separating driver shipment outcomes from delay-exception event counts so shipment rows are not duplicated by delivery events.",
+    "question": "Build an operational scorecard for every active driver who has handled at least one shipment: return driver ID, employee code, full name, handled shipment count, delivered shipment count, delayed or late shipment count (status = 'delayed' or delivered after promised_delivery_date), and count of 'delay_exception' delivery events across their shipments.",
+    "gold_sql": "WITH driver_shipments AS (SELECT d.driver_id, d.employee_code, d.full_name, COUNT(sh.shipment_id) AS handled_shipments, COUNT(*) FILTER (WHERE sh.status = 'delivered') AS delivered_shipments, COUNT(*) FILTER (WHERE sh.status = 'delayed' OR (sh.actual_delivery_at IS NOT NULL AND sh.actual_delivery_at::date > sh.promised_delivery_date)) AS delayed_or_late_shipments FROM drivers d JOIN shipments sh ON sh.driver_id = d.driver_id WHERE d.employment_status = 'active' GROUP BY d.driver_id, d.employee_code, d.full_name), driver_exceptions AS (SELECT sh.driver_id, COUNT(de.event_id) AS delay_exception_events FROM shipments sh JOIN delivery_events de ON de.shipment_id = sh.shipment_id WHERE sh.driver_id IS NOT NULL AND de.event_type = 'delay_exception' GROUP BY sh.driver_id) SELECT ds.driver_id, ds.employee_code, ds.full_name, ds.handled_shipments, ds.delivered_shipments, ds.delayed_or_late_shipments, COALESCE(dx.delay_exception_events, 0) AS delay_exception_events FROM driver_shipments ds LEFT JOIN driver_exceptions dx ON dx.driver_id = ds.driver_id"
+  },
+  {
+    "id": "log_hard_014",
+    "category": "Correlated and nested subqueries",
+    "reasoning": "Computes total non-cancelled item revenue per customer and uses a correlated subquery to filter customers above their own segment's average active customer revenue.",
+    "question": "Find customers whose total non-cancelled shipped item revenue is strictly greater than the average non-cancelled shipped item revenue of active shipping customers in the same customer segment; return customer ID, account code, company name, segment, and total sales.",
+    "gold_sql": "WITH cust_rev AS (SELECT c.customer_id, c.account_code, c.company_name, c.segment, SUM(si.line_total) AS total_sales FROM customers c JOIN shipments sh ON sh.customer_id = c.customer_id JOIN shipment_items si ON si.shipment_id = sh.shipment_id WHERE sh.status <> 'cancelled' GROUP BY c.customer_id, c.account_code, c.company_name, c.segment) SELECT cr.customer_id, cr.account_code, cr.company_name, cr.segment, cr.total_sales FROM cust_rev cr WHERE cr.total_sales > (SELECT AVG(cr2.total_sales) FROM cust_rev cr2 WHERE cr2.segment = cr.segment)"
+  },
+  {
+    "id": "log_hard_015",
+    "category": "Correlated and nested subqueries",
+    "reasoning": "Combines correlated EXISTS against shipment_items with NOT EXISTS against returns to find shipped products that have a 0% return history.",
+    "question": "Find all products that have been included in at least one shipment item yet have never appeared in any return record; return product ID, SKU, product name, and category.",
+    "gold_sql": "SELECT p.product_id, p.sku, p.product_name, p.category FROM products p WHERE EXISTS (SELECT 1 FROM shipment_items si WHERE si.product_id = p.product_id) AND NOT EXISTS (SELECT 1 FROM shipment_items si JOIN returns r ON r.shipment_item_id = si.shipment_item_id WHERE si.product_id = p.product_id)"
+  },
+  {
+    "id": "log_hard_016",
+    "category": "Correlated and nested subqueries",
+    "reasoning": "Applies universal quantification via correlated NOT EXISTS (no discontinued primary products) combined with multi-warehouse received PO coverage (COUNT DISTINCT >= 5).",
+    "question": "Find suppliers who have delivered received purchase orders to at least 5 distinct warehouses and have zero discontinued products assigned to them; return supplier ID, supplier code, supplier name, and distinct warehouse count.",
+    "gold_sql": "SELECT sup.supplier_id, sup.supplier_code, sup.supplier_name, COUNT(DISTINCT po.warehouse_id) AS distinct_warehouse_count FROM suppliers sup JOIN purchase_orders po ON po.supplier_id = sup.supplier_id WHERE po.status = 'received' AND NOT EXISTS (SELECT 1 FROM products p WHERE p.primary_supplier_id = sup.supplier_id AND p.discontinued_date IS NOT NULL) GROUP BY sup.supplier_id, sup.supplier_code, sup.supplier_name HAVING COUNT(DISTINCT po.warehouse_id) >= 5"
+  },
+  {
+    "id": "log_hard_017",
+    "category": "Correlated and nested subqueries",
+    "reasoning": "Uses correlated scalar subqueries per product to compare non-cancelled shipped units in calendar year 2026 (UTC) against 2025 (UTC), handling zero-volume 2025 items via COALESCE.",
+    "question": "Find all products whose non-cancelled shipped quantity in calendar year 2026 (UTC) strictly exceeded their non-cancelled shipped quantity in calendar year 2025 (UTC), using 0 when none were shipped in 2025; return product ID, SKU, product name, 2025 quantity, and 2026 quantity.",
+    "gold_sql": "SELECT p.product_id, p.sku, p.product_name, COALESCE((SELECT SUM(si.quantity) FROM shipment_items si JOIN shipments sh ON sh.shipment_id = si.shipment_id WHERE si.product_id = p.product_id AND sh.status <> 'cancelled' AND sh.order_timestamp >= TIMESTAMPTZ '2025-01-01 00:00:00+00' AND sh.order_timestamp < TIMESTAMPTZ '2026-01-01 00:00:00+00'), 0) AS qty_2025, COALESCE((SELECT SUM(si.quantity) FROM shipment_items si JOIN shipments sh ON sh.shipment_id = si.shipment_id WHERE si.product_id = p.product_id AND sh.status <> 'cancelled' AND sh.order_timestamp >= TIMESTAMPTZ '2026-01-01 00:00:00+00' AND sh.order_timestamp < TIMESTAMPTZ '2027-01-01 00:00:00+00'), 0) AS qty_2026 FROM products p WHERE COALESCE((SELECT SUM(si.quantity) FROM shipment_items si JOIN shipments sh ON sh.shipment_id = si.shipment_id WHERE si.product_id = p.product_id AND sh.status <> 'cancelled' AND sh.order_timestamp >= TIMESTAMPTZ '2026-01-01 00:00:00+00' AND sh.order_timestamp < TIMESTAMPTZ '2027-01-01 00:00:00+00'), 0) > COALESCE((SELECT SUM(si.quantity) FROM shipment_items si JOIN shipments sh ON sh.shipment_id = si.shipment_id WHERE si.product_id = p.product_id AND sh.status <> 'cancelled' AND sh.order_timestamp >= TIMESTAMPTZ '2025-01-01 00:00:00+00' AND sh.order_timestamp < TIMESTAMPTZ '2026-01-01 00:00:00+00'), 0)"
+  },
+  {
+    "id": "log_hard_018",
+    "category": "Correlated and nested subqueries",
+    "reasoning": "Compares each vehicle's average assigned freight cost against a nested scalar subquery computing global average freight cost across all vehicle-assigned shipments.",
+    "question": "Find vehicles whose average assigned shipment freight cost exceeds the overall average freight cost across all vehicle-assigned shipments; return vehicle ID, plate number, vehicle type, assigned shipment count, and average freight cost rounded to 2 decimal places.",
+    "gold_sql": "SELECT v.vehicle_id, v.plate_number, v.vehicle_type, COUNT(sh.shipment_id) AS shipment_count, ROUND(AVG(sh.freight_cost), 2) AS avg_freight_cost FROM vehicles v JOIN shipments sh ON sh.vehicle_id = v.vehicle_id GROUP BY v.vehicle_id, v.plate_number, v.vehicle_type HAVING AVG(sh.freight_cost) > (SELECT AVG(freight_cost) FROM shipments WHERE vehicle_id IS NOT NULL)"
+  },
+  {
+    "id": "log_hard_019",
+    "category": "Correlated and nested subqueries",
+    "reasoning": "Combines status filtering with correlated EXISTS ('delay_exception') and NOT EXISTS ('delivered') checks on delivery_events to surface active stalled shipments.",
+    "question": "Identify active non-delivered shipments with status 'in_transit', 'out_for_delivery', or 'delayed' that already have a 'delay_exception' delivery event recorded and do not have a 'delivered' event recorded; return shipment ID, tracking number, status, and origin warehouse ID.",
+    "gold_sql": "SELECT sh.shipment_id, sh.tracking_number, sh.status, sh.origin_warehouse_id FROM shipments sh WHERE sh.status IN ('in_transit', 'out_for_delivery', 'delayed') AND EXISTS (SELECT 1 FROM delivery_events de WHERE de.shipment_id = sh.shipment_id AND de.event_type = 'delay_exception') AND NOT EXISTS (SELECT 1 FROM delivery_events de WHERE de.shipment_id = sh.shipment_id AND de.event_type = 'delivered')"
+  },
+  {
+    "id": "log_hard_020",
+    "category": "Window functions and ranking",
+    "reasoning": "Aggregates monthly freight cost per service level in 2026 (UTC) and applies a partitioned cumulative SUM() window over ordered months.",
+    "question": "For shipments ordered in calendar year 2026, compute each service level's monthly freight cost (month formatted as YYYY-MM UTC) and running cumulative freight cost across months; return service level, order month, monthly freight cost, and cumulative freight cost, ordered by service level ascending and order month ascending.",
+    "gold_sql": "WITH monthly_sl AS (SELECT service_level, TO_CHAR(order_timestamp AT TIME ZONE 'UTC', 'YYYY-MM') AS order_month, SUM(freight_cost) AS monthly_freight_cost FROM shipments WHERE order_timestamp >= TIMESTAMPTZ '2026-01-01 00:00:00+00' AND order_timestamp < TIMESTAMPTZ '2027-01-01 00:00:00+00' GROUP BY service_level, TO_CHAR(order_timestamp AT TIME ZONE 'UTC', 'YYYY-MM')) SELECT service_level, order_month, monthly_freight_cost, SUM(monthly_freight_cost) OVER (PARTITION BY service_level ORDER BY order_month) AS cumulative_freight_cost FROM monthly_sl ORDER BY service_level ASC, order_month ASC"
+  },
+  {
+    "id": "log_hard_021",
+    "category": "Window functions and ranking",
+    "reasoning": "Uses DENSE_RANK() partitioned by product category over non-cancelled item revenue and filters to the top 2 revenue tiers per category with deterministic tie sorting.",
+    "question": "Rank products within each category by total non-cancelled shipped item revenue using dense ranking, returning the top 2 revenue ranks per category: category, product ID, SKU, product name, total revenue, and revenue rank, ordered by category ascending, revenue rank ascending, and product ID ascending.",
+    "gold_sql": "WITH prod_rev AS (SELECT p.category, p.product_id, p.sku, p.product_name, SUM(si.line_total) AS total_revenue FROM products p JOIN shipment_items si ON si.product_id = p.product_id JOIN shipments sh ON sh.shipment_id = si.shipment_id WHERE sh.status <> 'cancelled' GROUP BY p.category, p.product_id, p.sku, p.product_name), ranked AS (SELECT category, product_id, sku, product_name, total_revenue, DENSE_RANK() OVER (PARTITION BY category ORDER BY total_revenue DESC) AS revenue_rank FROM prod_rev) SELECT category, product_id, sku, product_name, total_revenue, revenue_rank FROM ranked WHERE revenue_rank <= 2 ORDER BY category ASC, revenue_rank ASC, product_id ASC"
+  },
+  {
+    "id": "log_hard_022",
+    "category": "Window functions and ranking",
+    "reasoning": "Applies LAG() partitioned by customer ordered chronologically (with shipment_id tie-break) on non-cancelled shipments to compute shipment-to-shipment freight changes.",
+    "question": "For every non-cancelled shipment after a customer's first non-cancelled shipment, show the freight cost change compared with that customer's immediately preceding non-cancelled shipment (ordered by order timestamp then shipment ID): return shipment ID, customer ID, tracking number, order timestamp, freight cost, and freight delta (current minus previous).",
+    "gold_sql": "WITH lagged AS (SELECT sh.shipment_id, sh.customer_id, sh.tracking_number, sh.order_timestamp, sh.freight_cost, LAG(sh.freight_cost) OVER (PARTITION BY sh.customer_id ORDER BY sh.order_timestamp, sh.shipment_id) AS prev_freight_cost FROM shipments sh WHERE sh.status <> 'cancelled') SELECT shipment_id, customer_id, tracking_number, order_timestamp, freight_cost, (freight_cost - prev_freight_cost) AS freight_delta FROM lagged WHERE prev_freight_cost IS NOT NULL"
+  },
+  {
+    "id": "log_hard_023",
+    "category": "Window functions and ranking",
+    "reasoning": "Combines RANK() and global window MAX() OVER () across active warehouses' received purchase order spend to compute rank and percentage shortfall below the highest-spending hub.",
+    "question": "Rank all active warehouses by total received purchase order spend (0 if none) and compute the percentage below the highest-spending active warehouse rounded to 2 decimal places; return warehouse ID, warehouse code, warehouse name, total received spend, spend rank, and percentage below top, ordered by spend rank ascending and warehouse ID ascending.",
+    "gold_sql": "WITH wh_spend AS (SELECT w.warehouse_id, w.warehouse_code, w.warehouse_name, COALESCE(SUM(po.total_cost), 0) AS total_received_spend FROM warehouses w LEFT JOIN purchase_orders po ON po.warehouse_id = w.warehouse_id AND po.status = 'received' WHERE w.is_active = TRUE GROUP BY w.warehouse_id, w.warehouse_code, w.warehouse_name) SELECT warehouse_id, warehouse_code, warehouse_name, total_received_spend, RANK() OVER (ORDER BY total_received_spend DESC) AS spend_rank, ROUND(100.0 * (MAX(total_received_spend) OVER () - total_received_spend) / MAX(total_received_spend) OVER (), 2) AS pct_below_top FROM wh_spend ORDER BY spend_rank ASC, warehouse_id ASC"
+  },
+  {
+    "id": "log_hard_024",
+    "category": "Window functions and ranking",
+    "reasoning": "Uses ROW_NUMBER() partitioned by customer segment ordered by total non-cancelled freight spend descending (ties broken by customer_id ascending) to select top 3 customers per segment.",
+    "question": "Find the top 3 customers by total non-cancelled freight cost in each customer segment (breaking ties by customer ID ascending), returning customer segment, customer ID, account code, company name, total freight cost, and segment rank, ordered by segment ascending and segment rank ascending.",
+    "gold_sql": "WITH cust_freight AS (SELECT c.segment, c.customer_id, c.account_code, c.company_name, SUM(sh.freight_cost) AS total_freight_cost FROM customers c JOIN shipments sh ON sh.customer_id = c.customer_id WHERE sh.status <> 'cancelled' GROUP BY c.segment, c.customer_id, c.account_code, c.company_name), ranked AS (SELECT segment, customer_id, account_code, company_name, total_freight_cost, ROW_NUMBER() OVER (PARTITION BY segment ORDER BY total_freight_cost DESC, customer_id ASC) AS segment_rank FROM cust_freight) SELECT segment, customer_id, account_code, company_name, total_freight_cost, segment_rank FROM ranked WHERE segment_rank <= 3 ORDER BY segment ASC, segment_rank ASC"
+  },
+  {
+    "id": "log_hard_025",
+    "category": "Window functions and ranking",
+    "reasoning": "Calculates event-timeline span in hours per multi-event shipment, then overlays service-level peer average span via AVG() OVER (PARTITION BY service_level).",
+    "question": "For every shipment having at least 2 delivery events, calculate the duration in hours between its earliest and latest event timestamps rounded to 2 decimal places, alongside the average duration across all multi-event shipments in the same service level rounded to 2 decimal places; return shipment ID, tracking number, service level, span hours, and service average span hours.",
+    "gold_sql": "WITH spans AS (SELECT sh.shipment_id, sh.tracking_number, sh.service_level, ROUND(EXTRACT(EPOCH FROM (MAX(de.event_timestamp) - MIN(de.event_timestamp))) / 3600.0, 2) AS span_hours FROM shipments sh JOIN delivery_events de ON de.shipment_id = sh.shipment_id GROUP BY sh.shipment_id, sh.tracking_number, sh.service_level HAVING COUNT(de.event_id) >= 2) SELECT shipment_id, tracking_number, service_level, span_hours, ROUND(AVG(span_hours) OVER (PARTITION BY service_level), 2) AS service_avg_span_hours FROM spans"
+  },
+  {
+    "id": "log_hard_026",
+    "category": "Advanced aggregations and HAVING",
+    "reasoning": "Joins shipments, shipment_items, and products to group by shipment and filter via COUNT(DISTINCT category) >= 3.",
+    "question": "Find shipments containing items from at least 3 distinct product categories, showing shipment ID, tracking number, distinct category count, total item quantity, and total line item value.",
+    "gold_sql": "SELECT sh.shipment_id, sh.tracking_number, COUNT(DISTINCT p.category) AS distinct_category_count, SUM(si.quantity) AS total_quantity, SUM(si.line_total) AS total_item_value FROM shipments sh JOIN shipment_items si ON si.shipment_id = sh.shipment_id JOIN products p ON p.product_id = si.product_id GROUP BY sh.shipment_id, sh.tracking_number HAVING COUNT(DISTINCT p.category) >= 3"
+  },
+  {
+    "id": "log_hard_027",
+    "category": "Advanced aggregations and HAVING",
+    "reasoning": "Performs conditional aggregation with FILTER/CASE and safe NULLIF division to summarize shipment volume, delivered count, late delivered count, cancelled count, and on-time delivery percentage per high-volume active warehouse.",
+    "question": "For active warehouses that originated at least 10 shipments, return warehouse ID, warehouse code, warehouse name, total shipment count, delivered count, late delivered count (delivered after promised_delivery_date), cancelled count, and on-time delivery percentage among delivered shipments rounded to 2 decimal places.",
+    "gold_sql": "SELECT w.warehouse_id, w.warehouse_code, w.warehouse_name, COUNT(sh.shipment_id) AS total_shipments, COUNT(*) FILTER (WHERE sh.status = 'delivered') AS delivered_count, COUNT(*) FILTER (WHERE sh.status = 'delivered' AND sh.actual_delivery_at IS NOT NULL AND sh.actual_delivery_at::date > sh.promised_delivery_date) AS late_delivered_count, COUNT(*) FILTER (WHERE sh.status = 'cancelled') AS cancelled_count, ROUND(100.0 * COUNT(*) FILTER (WHERE sh.status = 'delivered' AND sh.actual_delivery_at::date <= sh.promised_delivery_date) / NULLIF(COUNT(*) FILTER (WHERE sh.status = 'delivered'), 0), 2) AS on_time_delivered_pct FROM warehouses w JOIN shipments sh ON sh.origin_warehouse_id = w.warehouse_id WHERE w.is_active = TRUE GROUP BY w.warehouse_id, w.warehouse_code, w.warehouse_name HAVING COUNT(sh.shipment_id) >= 10"
+  },
+  {
+    "id": "log_hard_028",
+    "category": "Advanced aggregations and HAVING",
+    "reasoning": "Pivots inventory transaction quantities by tx_type using conditional CASE sums and filters warehouses with restocks or net negative adjustments/writeoffs via HAVING.",
+    "question": "Summarize warehouse inventory quantity movements split by transaction type ('inbound_po', 'outbound_shipment', 'return_restock', and combined 'cycle_adjustment'/'damaged_writeoff'), returning only warehouses where either return restock quantity exceeds 0 or combined adjustments and writeoffs net below 0: show warehouse ID, warehouse code, warehouse name, inbound PO quantity, outbound shipment quantity, return restock quantity, and net adjustment/writeoff quantity.",
+    "gold_sql": "SELECT w.warehouse_id, w.warehouse_code, w.warehouse_name, SUM(CASE WHEN it.tx_type = 'inbound_po' THEN it.quantity_delta ELSE 0 END) AS inbound_po_qty, SUM(CASE WHEN it.tx_type = 'outbound_shipment' THEN it.quantity_delta ELSE 0 END) AS outbound_shipment_qty, SUM(CASE WHEN it.tx_type = 'return_restock' THEN it.quantity_delta ELSE 0 END) AS return_restock_qty, SUM(CASE WHEN it.tx_type IN ('cycle_adjustment', 'damaged_writeoff') THEN it.quantity_delta ELSE 0 END) AS net_adjustment_writeoff_qty FROM warehouses w JOIN inventory_transactions it ON it.warehouse_id = w.warehouse_id GROUP BY w.warehouse_id, w.warehouse_code, w.warehouse_name HAVING SUM(CASE WHEN it.tx_type = 'return_restock' THEN it.quantity_delta ELSE 0 END) > 0 OR SUM(CASE WHEN it.tx_type IN ('cycle_adjustment', 'damaged_writeoff') THEN it.quantity_delta ELSE 0 END) < 0"
+  },
+  {
+    "id": "log_hard_029",
+    "category": "Advanced aggregations and HAVING",
+    "reasoning": "Filters to duplicate-named catalog products via nested GROUP BY HAVING COUNT(*) > 1, then aggregates non-cancelled shipped volume per SKU with HAVING SUM(quantity) >= 15.",
+    "question": "For SKUs sharing a duplicate product name in the catalog that achieved at least 15 shipped units across non-cancelled shipments, show product ID, product name, SKU, distinct shipment count, total units shipped, and total shipped revenue.",
+    "gold_sql": "SELECT p.product_id, p.product_name, p.sku, COUNT(DISTINCT sh.shipment_id) AS shipment_count, SUM(si.quantity) AS total_units_shipped, SUM(si.line_total) AS total_shipped_revenue FROM products p JOIN shipment_items si ON si.product_id = p.product_id JOIN shipments sh ON sh.shipment_id = si.shipment_id WHERE sh.status <> 'cancelled' AND p.product_name IN (SELECT product_name FROM products GROUP BY product_name HAVING COUNT(*) > 1) GROUP BY p.product_id, p.product_name, p.sku HAVING SUM(si.quantity) >= 15"
+  },
+  {
+    "id": "log_hard_030",
+    "category": "Advanced aggregations and HAVING",
+    "reasoning": "Aggregates shipment counts and return counts separately per customer before intersecting customers with >= 3 non-cancelled shipments and >= 2 returns.",
+    "question": "Find customers who placed at least 3 non-cancelled shipments and also submitted at least 2 returns, returning customer ID, account code, company name, non-cancelled shipment count, return count, and total refund amount.",
+    "gold_sql": "WITH cust_ship AS (SELECT customer_id, COUNT(*) AS non_cancelled_shipments FROM shipments WHERE status <> 'cancelled' GROUP BY customer_id), cust_ret AS (SELECT customer_id, COUNT(*) AS return_count, SUM(refund_amount) AS total_refund_amount FROM returns GROUP BY customer_id) SELECT c.customer_id, c.account_code, c.company_name, cs.non_cancelled_shipments, cr.return_count, cr.total_refund_amount FROM customers c JOIN cust_ship cs ON cs.customer_id = c.customer_id JOIN cust_ret cr ON cr.customer_id = c.customer_id WHERE cs.non_cancelled_shipments >= 3 AND cr.return_count >= 2"
+  },
+  {
+    "id": "log_hard_031",
+    "category": "Date and delivery performance analysis",
+    "reasoning": "Groups delivered shipments by UTC year and quarter to compute on-time vs. late SLA counts and average calendar-day delay relative to promised delivery date.",
+    "question": "Analyze quarterly delivery SLA performance (using order_timestamp in UTC) across all delivered shipments: return order year, order quarter, delivered shipment count, on-time count (delivered on or before promised_delivery_date), late count, and average delay in days rounded to 2 decimal places, ordered by year and quarter ascending.",
+    "gold_sql": "SELECT EXTRACT(YEAR FROM order_timestamp AT TIME ZONE 'UTC')::int AS order_year, EXTRACT(QUARTER FROM order_timestamp AT TIME ZONE 'UTC')::int AS order_quarter, COUNT(*) AS delivered_count, COUNT(*) FILTER (WHERE actual_delivery_at::date <= promised_delivery_date) AS on_time_count, COUNT(*) FILTER (WHERE actual_delivery_at::date > promised_delivery_date) AS late_count, ROUND(AVG((actual_delivery_at::date - promised_delivery_date)::numeric), 2) AS avg_delay_days FROM shipments WHERE status = 'delivered' AND actual_delivery_at IS NOT NULL GROUP BY EXTRACT(YEAR FROM order_timestamp AT TIME ZONE 'UTC')::int, EXTRACT(QUARTER FROM order_timestamp AT TIME ZONE 'UTC')::int ORDER BY order_year ASC, order_quarter ASC"
+  },
+  {
+    "id": "log_hard_032",
+    "category": "Date and delivery performance analysis",
+    "reasoning": "Computes timestamp difference in hours between order_timestamp and dispatched_at grouped by warehouse and service level, filtering to combinations with >= 5 dispatched shipments.",
+    "question": "For warehouse and service level combinations with at least 5 dispatched shipments, compute the average dispatch turnaround time in hours (dispatched_at minus order_timestamp) rounded to 2 decimal places; return warehouse ID, warehouse code, service level, dispatched shipment count, and average dispatch hours.",
+    "gold_sql": "SELECT w.warehouse_id, w.warehouse_code, sh.service_level, COUNT(*) AS dispatched_count, ROUND(AVG(EXTRACT(EPOCH FROM (sh.dispatched_at - sh.order_timestamp)) / 3600.0)::numeric, 2) AS avg_dispatch_hours FROM warehouses w JOIN shipments sh ON sh.origin_warehouse_id = w.warehouse_id WHERE sh.dispatched_at IS NOT NULL GROUP BY w.warehouse_id, w.warehouse_code, sh.service_level HAVING COUNT(*) >= 5"
+  },
+  {
+    "id": "log_hard_033",
+    "category": "Date and delivery performance analysis",
+    "reasoning": "Evaluates supplier PO timeliness by comparing received_date against expected_date, filtering suppliers with >= 5 late receipts and reporting worst overdue duration.",
+    "question": "Identify suppliers that delivered at least 5 received purchase orders strictly after their expected date, returning supplier ID, supplier code, supplier name, total received PO count, late PO count, and maximum days overdue.",
+    "gold_sql": "SELECT sup.supplier_id, sup.supplier_code, sup.supplier_name, COUNT(*) AS total_received_pos, COUNT(*) FILTER (WHERE po.received_date > po.expected_date) AS late_po_count, MAX(po.received_date - po.expected_date) AS max_days_overdue FROM suppliers sup JOIN purchase_orders po ON po.supplier_id = sup.supplier_id WHERE po.status = 'received' AND po.received_date IS NOT NULL GROUP BY sup.supplier_id, sup.supplier_code, sup.supplier_name HAVING COUNT(*) FILTER (WHERE po.received_date > po.expected_date) >= 5"
+  },
+  {
+    "id": "log_hard_034",
+    "category": "Date and delivery performance analysis",
+    "reasoning": "Joins returns, shipment_items, and delivered shipments to measure average days until return request and nullable restock lag in hours per disposition.",
+    "question": "For each return disposition across delivered shipments, compute the return count, average days elapsed from actual delivery date to return requested_date rounded to 2 decimals, and average hours elapsed from requested_date (00:00 UTC) to restocked_at rounded to 2 decimals (NULL when no returns in that disposition were restocked).",
+    "gold_sql": "SELECT r.disposition, COUNT(*) AS return_count, ROUND(AVG((r.requested_date - sh.actual_delivery_at::date)::numeric), 2) AS avg_days_after_delivery, ROUND(AVG(CASE WHEN r.restocked_at IS NOT NULL THEN EXTRACT(EPOCH FROM (r.restocked_at - (r.requested_date::timestamp AT TIME ZONE 'UTC'))) / 3600.0 ELSE NULL END)::numeric, 2) AS avg_restock_hours FROM returns r JOIN shipment_items si ON si.shipment_item_id = r.shipment_item_id JOIN shipments sh ON sh.shipment_id = si.shipment_id WHERE sh.actual_delivery_at IS NOT NULL GROUP BY r.disposition"
+  },
+  {
+    "id": "log_hard_035",
+    "category": "NULL handling and edge cases",
+    "reasoning": "Analyzes nullable facility_warehouse_id and delay_reason columns across all delivery_events event types.",
+    "question": "For every delivery event type, report the event type, total event count, count recorded at a facility warehouse (non-null facility_warehouse_id), count recorded off-facility (NULL facility_warehouse_id), and count carrying a non-null delay reason.",
+    "gold_sql": "SELECT event_type, COUNT(*) AS total_events, COUNT(facility_warehouse_id) AS at_warehouse_count, COUNT(*) FILTER (WHERE facility_warehouse_id IS NULL) AS off_facility_count, COUNT(delay_reason) AS with_delay_reason_count FROM delivery_events GROUP BY event_type"
+  },
+  {
+    "id": "log_hard_036",
+    "category": "NULL handling and edge cases",
+    "reasoning": "Splits nullable discount_pct vs non-null discounted lines per customer segment while testing how AVG skips NULL discount percentages.",
+    "question": "For each customer segment across non-cancelled shipments, compare undiscounted line items (NULL discount_pct) versus discounted line items (non-null discount_pct): return customer segment, undiscounted item count, discounted item count, average discount percentage among discounted items rounded to 2 decimal places, and total line item revenue.",
+    "gold_sql": "SELECT c.segment, COUNT(*) FILTER (WHERE si.discount_pct IS NULL) AS undiscounted_item_count, COUNT(*) FILTER (WHERE si.discount_pct IS NOT NULL) AS discounted_item_count, ROUND(AVG(si.discount_pct), 2) AS avg_discount_pct, SUM(si.line_total) AS total_line_revenue FROM customers c JOIN shipments sh ON sh.customer_id = c.customer_id JOIN shipment_items si ON si.shipment_id = sh.shipment_id WHERE sh.status <> 'cancelled' GROUP BY c.segment"
+  },
+  {
+    "id": "log_hard_037",
+    "category": "NULL handling and edge cases",
+    "reasoning": "Left-joins vehicles to warehouses (respecting nullable home_warehouse_id) and checks NOT EXISTS on shipments to locate completely unutilized fleet assets.",
+    "question": "Find all vehicles that have zero assigned shipments, returning vehicle ID, plate number, vehicle type, vehicle status, and home warehouse name (NULL if unassigned).",
+    "gold_sql": "SELECT v.vehicle_id, v.plate_number, v.vehicle_type, v.status, w.warehouse_name FROM vehicles v LEFT JOIN warehouses w ON w.warehouse_id = v.home_warehouse_id WHERE NOT EXISTS (SELECT 1 FROM shipments sh WHERE sh.vehicle_id = v.vehicle_id)"
+  },
+  {
+    "id": "log_hard_038",
+    "category": "Inventory, returns, and supplier analytics",
+    "reasoning": "Aggregates product shipped quantity and returned quantity in separate CTEs before computing exact product return rates exceeding 10%.",
+    "question": "Find products whose total returned quantity exceeds 10% of their total non-cancelled shipped quantity, returning product ID, SKU, product name, total shipped quantity, total returned quantity, and return rate percentage rounded to 2 decimal places.",
+    "gold_sql": "WITH shipped AS (SELECT si.product_id, SUM(si.quantity) AS total_shipped_qty FROM shipment_items si JOIN shipments sh ON sh.shipment_id = si.shipment_id WHERE sh.status <> 'cancelled' GROUP BY si.product_id), returned AS (SELECT si.product_id, SUM(r.return_qty) AS total_returned_qty FROM returns r JOIN shipment_items si ON si.shipment_item_id = r.shipment_item_id GROUP BY si.product_id) SELECT p.product_id, p.sku, p.product_name, s.total_shipped_qty, r.total_returned_qty, ROUND(100.0 * r.total_returned_qty / s.total_shipped_qty, 2) AS return_rate_pct FROM products p JOIN shipped s ON s.product_id = p.product_id JOIN returned r ON r.product_id = p.product_id WHERE r.total_returned_qty > 0.10 * s.total_shipped_qty"
+  },
+  {
+    "id": "log_hard_039",
+    "category": "Inventory, returns, and supplier analytics",
+    "reasoning": "First summarizes net inventory per (warehouse_id, product_id) in a CTE, then aggregates warehouse-level SKU stocking health against products.reorder_level.",
+    "question": "For each warehouse that has recorded inventory transactions, compute the number of distinct SKUs currently in positive stock (net quantity > 0), the number of tracked SKUs with non-negative stock below the product reorder level (0 <= net quantity < reorder_level), and total net inventory units across all tracked SKUs; return warehouse ID, warehouse code, warehouse name, stocked SKU count, below-reorder SKU count, and total net units.",
+    "gold_sql": "WITH net_balances AS (SELECT it.warehouse_id, it.product_id, SUM(it.quantity_delta) AS net_qty FROM inventory_transactions it GROUP BY it.warehouse_id, it.product_id) SELECT w.warehouse_id, w.warehouse_code, w.warehouse_name, COUNT(*) FILTER (WHERE nb.net_qty > 0) AS stocked_sku_count, COUNT(*) FILTER (WHERE nb.net_qty >= 0 AND nb.net_qty < p.reorder_level) AS below_reorder_sku_count, SUM(nb.net_qty) AS total_net_units FROM warehouses w JOIN net_balances nb ON nb.warehouse_id = w.warehouse_id JOIN products p ON p.product_id = nb.product_id GROUP BY w.warehouse_id, w.warehouse_code, w.warehouse_name"
+  },
+  {
+    "id": "log_hard_040",
+    "category": "Inventory, returns, and supplier analytics",
+    "reasoning": "Traverses suppliers -> products -> shipment_items -> returns to identify vendors experiencing recurring product quality/transit failures across >= 2 distinct products.",
+    "question": "Identify suppliers that have at least 2 distinct products returned due to 'defective' or 'damaged_in_transit', returning supplier ID, supplier code, supplier name, distinct affected product count, total defective/damaged return units, and total refund amount.",
+    "gold_sql": "SELECT sup.supplier_id, sup.supplier_code, sup.supplier_name, COUNT(DISTINCT p.product_id) AS affected_product_count, SUM(r.return_qty) AS total_defect_return_units, SUM(r.refund_amount) AS total_defect_refund_amount FROM suppliers sup JOIN products p ON p.primary_supplier_id = sup.supplier_id JOIN shipment_items si ON si.product_id = p.product_id JOIN returns r ON r.shipment_item_id = si.shipment_item_id WHERE r.return_reason IN ('defective', 'damaged_in_transit') GROUP BY sup.supplier_id, sup.supplier_code, sup.supplier_name HAVING COUNT(DISTINCT p.product_id) >= 2"
+  }
+]

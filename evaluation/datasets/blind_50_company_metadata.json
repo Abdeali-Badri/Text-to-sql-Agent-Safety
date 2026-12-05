@@ -1,0 +1,303 @@
+{
+  "blind_company_001": {
+    "db_url": "env:DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "department_id"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "department_id",
+      "department_name",
+      "location"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "simple"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT d.department_id, d.department_name, d.location FROM departments AS d"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_company_002": {
+    "db_url": "env:DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "customer_id"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "customer_id",
+      "first_name",
+      "last_name",
+      "order_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "moderate"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT c.customer_id, c.first_name, c.last_name, COALESCE((SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.customer_id), 0) AS order_count FROM customers c ORDER BY order_count ASC, c.customer_id ASC"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_company_003": {
+    "db_url": "env:DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [],
+    "alternate_keys": [],
+    "required_columns": [
+      "success_pct"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "moderate"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'success') / COUNT(*), 2) AS success_pct FROM transactions"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_company_004": {
+    "db_url": "env:DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "total_amount"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "payment_method",
+      "status",
+      "transaction_count",
+      "total_amount"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "moderate"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT payment_method, status, COUNT(transaction_id) AS transaction_count, SUM(amount) AS total_amount FROM transactions GROUP BY payment_method, status"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_company_005": {
+    "db_url": "env:DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "customer_id"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "customer_id",
+      "first_name",
+      "last_name"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "challenging"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT c.customer_id, c.first_name, c.last_name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id) AND c.customer_id NOT IN (SELECT o2.customer_id FROM orders o2 JOIN transactions t ON o2.order_id = t.order_id WHERE t.status = 'success')"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_company_006": {
+    "db_url": "env:DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "order_id"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "order_id",
+      "customer_id",
+      "total_amount"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "challenging"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH succ_tx AS (SELECT order_id, SUM(amount) AS succ_sum FROM transactions WHERE status = 'success' GROUP BY order_id) SELECT o.order_id, o.customer_id, o.total_amount FROM orders o JOIN succ_tx s ON o.order_id = s.order_id WHERE o.total_amount < s.succ_sum"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_company_007": {
+    "db_url": "env:DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "transaction_month"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "transaction_month",
+      "total_amount"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "challenging"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT DATE_TRUNC('month', transaction_date) AS transaction_month, SUM(amount) AS total_amount FROM transactions WHERE status = 'success' AND EXTRACT(YEAR FROM transaction_date) = 2025 GROUP BY 1 ORDER BY 1 ASC"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_company_008": {
+    "db_url": "env:DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "employee_id"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "department_name",
+      "employee_id",
+      "first_name",
+      "last_name",
+      "amount"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "extra"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT d.department_name, e.employee_id, e.first_name, e.last_name, s.amount FROM departments d JOIN employees e ON d.department_id = e.department_id JOIN salaries s ON e.employee_id = s.employee_id WHERE (SELECT COUNT(*) FROM employees e2 JOIN salaries s2 ON e2.employee_id = s2.employee_id WHERE e2.department_id = e.department_id AND (s2.amount > s.amount OR (s2.amount = s.amount AND e2.employee_id < e.employee_id))) < 2"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_company_009": {
+    "db_url": "env:DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "customer_id"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "customer_id",
+      "first_name",
+      "last_name",
+      "completed_order_total"
+    ],
+    "order_matters": true,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "extra"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH comp AS (SELECT customer_id, SUM(total_amount) AS completed_order_total FROM orders WHERE status = 'completed' GROUP BY customer_id) SELECT c.customer_id, c.first_name, c.last_name, comp.completed_order_total FROM customers c JOIN comp ON c.customer_id = comp.customer_id ORDER BY comp.completed_order_total DESC, c.customer_id ASC LIMIT 3"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_company_010": {
+    "db_url": "env:DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "employee_id"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "employee_id",
+      "first_name",
+      "last_name",
+      "job_title"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "simple"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT employee_id, first_name, last_name, job_title FROM employees WHERE EXTRACT(YEAR FROM hire_date) = 2026"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  }
+}

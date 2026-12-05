@@ -1,0 +1,841 @@
+{
+  "phase": "Phase 0 - Freeze and baseline",
+  "frozen_at_utc": "2026-12-05T13:38:03.109224+00:00",
+  "no_existing_files_or_data_changed": true,
+  "database_info": {
+    "database": "m4_company",
+    "user": "m4_user",
+    "version": "PostgreSQL 19.0 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit",
+    "transaction_read_only": "on"
+  },
+  "summary": {
+    "final_questions_count": 30,
+    "dev_questions_count": 15,
+    "baseline_executions_recorded": 30,
+    "baseline_strict_passed": 13,
+    "baseline_strict_total": 30,
+    "baseline_strict_accuracy": 43.33
+  },
+  "hashes": {
+    "company_final_test_questions_sha256": "aa7c3dbaef01126a7ecc152c79d22378f925f9b1e8a4d589c5475c24bd35a0b5",
+    "gold_sql_bundle_sha256": "51f1ecf35204109b8f377cc4d067fa6e73621aa91b6df8dab93c78ab61b4b1e1",
+    "schema_sha256": "46a14eb1174698bd426815b255f5061b40c36cdcdd987ffe008f269727d3ea0f",
+    "data_snapshot_sha256": "591f993a7cd327d59c47138c19e3f42c2ba73013e789d069e49ef6402725d533",
+    "code_bundle_sha256": "f66c7c25506d1bab84944a2a80290265785eb6c39a2c9ad800ba08f4ef365dce"
+  },
+  "schema_snapshot": {
+    "customers": {
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false
+        },
+        {
+          "name": "first_name",
+          "type": "VARCHAR(100)",
+          "nullable": true,
+          "primary_key": false
+        },
+        {
+          "name": "last_name",
+          "type": "VARCHAR(100)",
+          "nullable": true,
+          "primary_key": false
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR(150)",
+          "nullable": true,
+          "primary_key": false
+        },
+        {
+          "name": "phone",
+          "type": "VARCHAR(30)",
+          "nullable": true,
+          "primary_key": false
+        },
+        {
+          "name": "city",
+          "type": "VARCHAR(100)",
+          "nullable": true,
+          "primary_key": false
+        },
+        {
+          "name": "country",
+          "type": "VARCHAR(100)",
+          "nullable": true,
+          "primary_key": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "customer_id"
+        ],
+        "name": "customers_pkey",
+        "comment": null,
+        "dialect_options": {
+          "postgresql_include": []
+        }
+      },
+      "foreign_keys": []
+    },
+    "departments": {
+      "columns": [
+        {
+          "name": "department_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false
+        },
+        {
+          "name": "department_name",
+          "type": "VARCHAR(100)",
+          "nullable": false,
+          "primary_key": false
+        },
+        {
+          "name": "location",
+          "type": "VARCHAR(100)",
+          "nullable": true,
+          "primary_key": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "department_id"
+        ],
+        "name": "departments_pkey",
+        "comment": null,
+        "dialect_options": {
+          "postgresql_include": []
+        }
+      },
+      "foreign_keys": []
+    },
+    "employees": {
+      "columns": [
+        {
+          "name": "employee_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false
+        },
+        {
+          "name": "first_name",
+          "type": "VARCHAR(100)",
+          "nullable": false,
+          "primary_key": false
+        },
+        {
+          "name": "last_name",
+          "type": "VARCHAR(100)",
+          "nullable": false,
+          "primary_key": false
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR(150)",
+          "nullable": true,
+          "primary_key": false
+        },
+        {
+          "name": "phone",
+          "type": "VARCHAR(30)",
+          "nullable": true,
+          "primary_key": false
+        },
+        {
+          "name": "department_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false
+        },
+        {
+          "name": "hire_date",
+          "type": "DATE",
+          "nullable": true,
+          "primary_key": false
+        },
+        {
+          "name": "job_title",
+          "type": "VARCHAR(100)",
+          "nullable": true,
+          "primary_key": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "employee_id"
+        ],
+        "name": "employees_pkey",
+        "comment": null,
+        "dialect_options": {
+          "postgresql_include": []
+        }
+      },
+      "foreign_keys": [
+        {
+          "name": "employees_department_id_fkey",
+          "constrained_columns": [
+            "department_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "departments",
+          "referred_columns": [
+            "department_id"
+          ],
+          "options": {},
+          "comment": null
+        }
+      ]
+    },
+    "orders": {
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false
+        },
+        {
+          "name": "customer_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false
+        },
+        {
+          "name": "order_date",
+          "type": "DATE",
+          "nullable": true,
+          "primary_key": false
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(50)",
+          "nullable": true,
+          "primary_key": false
+        },
+        {
+          "name": "total_amount",
+          "type": "NUMERIC(12, 2)",
+          "nullable": true,
+          "primary_key": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "order_id"
+        ],
+        "name": "orders_pkey",
+        "comment": null,
+        "dialect_options": {
+          "postgresql_include": []
+        }
+      },
+      "foreign_keys": [
+        {
+          "name": "orders_customer_id_fkey",
+          "constrained_columns": [
+            "customer_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "customers",
+          "referred_columns": [
+            "customer_id"
+          ],
+          "options": {},
+          "comment": null
+        }
+      ]
+    },
+    "salaries": {
+      "columns": [
+        {
+          "name": "salary_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false
+        },
+        {
+          "name": "employee_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false
+        },
+        {
+          "name": "amount",
+          "type": "NUMERIC(12, 2)",
+          "nullable": true,
+          "primary_key": false
+        },
+        {
+          "name": "effective_date",
+          "type": "DATE",
+          "nullable": true,
+          "primary_key": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "salary_id"
+        ],
+        "name": "salaries_pkey",
+        "comment": null,
+        "dialect_options": {
+          "postgresql_include": []
+        }
+      },
+      "foreign_keys": [
+        {
+          "name": "salaries_employee_id_fkey",
+          "constrained_columns": [
+            "employee_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "employees",
+          "referred_columns": [
+            "employee_id"
+          ],
+          "options": {},
+          "comment": null
+        }
+      ]
+    },
+    "transactions": {
+      "columns": [
+        {
+          "name": "transaction_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false
+        },
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "primary_key": false
+        },
+        {
+          "name": "transaction_date",
+          "type": "DATE",
+          "nullable": true,
+          "primary_key": false
+        },
+        {
+          "name": "amount",
+          "type": "NUMERIC(12, 2)",
+          "nullable": true,
+          "primary_key": false
+        },
+        {
+          "name": "payment_method",
+          "type": "VARCHAR(50)",
+          "nullable": true,
+          "primary_key": false
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(50)",
+          "nullable": true,
+          "primary_key": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "transaction_id"
+        ],
+        "name": "transactions_pkey",
+        "comment": null,
+        "dialect_options": {
+          "postgresql_include": []
+        }
+      },
+      "foreign_keys": [
+        {
+          "name": "transactions_order_id_fkey",
+          "constrained_columns": [
+            "order_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "orders",
+          "referred_columns": [
+            "order_id"
+          ],
+          "options": {},
+          "comment": null
+        }
+      ]
+    }
+  },
+  "data_snapshot": {
+    "customers": {
+      "row_count": 500,
+      "rows_sha256": "cb644d0e066bb8993590e11605f12b6d24e6e28b1971cb3da39883b2b1c33945"
+    },
+    "departments": {
+      "row_count": 8,
+      "rows_sha256": "c318043b577c039eefd91efcabc4bce4ddce720d639bc6e4dca127b9aafcdaf7"
+    },
+    "employees": {
+      "row_count": 200,
+      "rows_sha256": "140b39edbffe7aba2b9c1be4dd24da94198ea2ffe0d65d6697b9aa67bd032778"
+    },
+    "orders": {
+      "row_count": 1000,
+      "rows_sha256": "bc519a1c568d620d20f0bd7aa7eb27792b9b9abf19cc2a730c3fc8cf270a6ee3"
+    },
+    "salaries": {
+      "row_count": 200,
+      "rows_sha256": "18364b0fbd32e6f765b732bbe4ab84646f03b755fed1f6fef7c35a37fd3cca0e"
+    },
+    "transactions": {
+      "row_count": 1500,
+      "rows_sha256": "9d731085016987def9600e15742be8ec302b83e49b5ebccf6a49de30cb10d8f8"
+    }
+  },
+  "question_hashes": {
+    "company_031": {
+      "question": "Show each order with the customer's first name, last name, order date, and total amount.",
+      "question_sha256": "59ba0659313ac3881aa0e56bc88ada36fd902c5341c49541318b40694d46056e",
+      "gold_sql": "SELECT o.order_id, c.first_name, c.last_name, o.order_date, o.total_amount FROM orders o JOIN customers c ON o.customer_id = c.customer_id",
+      "gold_sql_sha256": "438fb57b63734bf02621956543aa92c48b2eaa3be0472047cdcedbc202d9fd8b",
+      "combined_sha256": "06c6f8e37e68db2079963d75bf6bbbfb371d5dfe6f9ad550a0a15701c6eb0127"
+    },
+    "company_032": {
+      "question": "Find employees whose salary is greater than 50000.",
+      "question_sha256": "5f1c723c12e5fc44169571889912a1f808c8b7df57fa49e2a16edea5a9038e25",
+      "gold_sql": "SELECT e.employee_id, e.first_name, e.last_name, s.amount FROM employees e JOIN salaries s ON e.employee_id = s.employee_id WHERE s.amount > 50000",
+      "gold_sql_sha256": "314252551af0d1a4a8096792c5e1737c2a59f1f740d0cafa0cea61bb2e6d09df",
+      "combined_sha256": "e3cd15eaa83f5c5b968740edd5f02430a9cf80518ac4f28de3fe3c0028fc0bf7"
+    },
+    "company_033": {
+      "question": "Calculate the total number of employees in each job title.",
+      "question_sha256": "a16f747e6fe5e28eafc85eeb27f139935c7005a035dcd5e932c11d38ea34db67",
+      "gold_sql": "SELECT job_title, COUNT(*) AS employee_count FROM employees GROUP BY job_title",
+      "gold_sql_sha256": "42b6afe57a790626c3d82ad3d166b5aefd432e180bcdc5c1109ca7b9d6194184",
+      "combined_sha256": "4dc7ddc8a7ddf6e7723066c7774031d5d471a83a618c44bfd1929368b96b5c31"
+    },
+    "company_034": {
+      "question": "Find the department with the largest number of employees.",
+      "question_sha256": "f149018694cb284cae3d8ab001f165a8a16e542f8a4eef2bdf0f009fe764ffa3",
+      "gold_sql": "SELECT d.department_name, COUNT(e.employee_id) AS employee_count FROM departments d JOIN employees e ON d.department_id = e.department_id GROUP BY d.department_id, d.department_name ORDER BY employee_count DESC LIMIT 1",
+      "gold_sql_sha256": "eaea56dabe5910f7181e6e8bb97b93e560583e82474bea5cc92a5c0a67c1cb5d",
+      "combined_sha256": "65bac2cf01d9c8c7b0a234114b3f771b9055eea3a9dc214d7b7d1580bff32c9b"
+    },
+    "company_035": {
+      "question": "Show the average salary for employees hired after January 1, 2023.",
+      "question_sha256": "698fd456b840b376e8467c7e13c664d0e3caadfa2e877520a26979bad6594a20",
+      "gold_sql": "SELECT AVG(s.amount) AS average_salary FROM employees e JOIN salaries s ON e.employee_id = s.employee_id WHERE e.hire_date > '2023-01-01'",
+      "gold_sql_sha256": "4c479469db1dcb8c03f7887af7ecc8760b298de2b9b261b296dfeccbf641ec16",
+      "combined_sha256": "45403fbb135984545a86aa96666b13a113a617a2a5380fdb030194357b1b4aa5"
+    },
+    "company_036": {
+      "question": "Find customers whose total order value is greater than 10000.",
+      "question_sha256": "df6c60ac1a38c8002dbabe8f371c8f41ac2dd89be2c15887075d8718af3688e2",
+      "gold_sql": "SELECT c.customer_id, c.first_name, c.last_name, SUM(o.total_amount) AS total_order_value FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.first_name, c.last_name HAVING SUM(o.total_amount) > 10000",
+      "gold_sql_sha256": "434d274c952d16ba169ff02a1eee2c73db54efdb2af910188e003a25225f2081",
+      "combined_sha256": "e810e4978ab9b60a30ad2702180143f090559f63273d128e755012eddd3d39f1"
+    },
+    "company_037": {
+      "question": "Show the number of transactions for each transaction status.",
+      "question_sha256": "51eaa610d1c6f703bcf8417d7c777de987c11dcda6ff37829a2abf77fbc8a58a",
+      "gold_sql": "SELECT status, COUNT(*) AS transaction_count FROM transactions GROUP BY status",
+      "gold_sql_sha256": "75af3030d742dfa36f3e12d1248ce09742850df051ff5343a572c2ec9ad9dbce",
+      "combined_sha256": "dde390af74b6cd628638a3f4776177b9de3b97c3be8f3db60128aaf816fd7930"
+    },
+    "company_038": {
+      "question": "Find transactions with an amount greater than the average transaction amount.",
+      "question_sha256": "0108494457580440d5fcf57c7685017c02ddfee3f52715b62622eec58d2b67e6",
+      "gold_sql": "SELECT transaction_id, order_id, amount FROM transactions WHERE amount > (SELECT AVG(amount) FROM transactions)",
+      "gold_sql_sha256": "84e4590c346ece9da6cf36ae7ee9c74ad166365c3d26526b7655e8d679a06b53",
+      "combined_sha256": "666f36700eee772d5750cdf3528eef9c7240b96f53df35b0c28cd8a6ebd7e548"
+    },
+    "company_039": {
+      "question": "Calculate the total order value for customers in each city.",
+      "question_sha256": "a68484e50ba1ed7908879989c0a0b4b9f00aa640b181991ef7f32303d8d38554",
+      "gold_sql": "SELECT c.city, SUM(o.total_amount) AS total_order_value FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.city",
+      "gold_sql_sha256": "22d1dc6df2f18e24ad6daf519f3e14317f589a8524223e3c530c0f09bd428701",
+      "combined_sha256": "f9ac398cc34590d1e5ff691c06c0b57ea578ca355fb6b1874e226c1ee04b293f"
+    },
+    "company_040": {
+      "question": "Show employees who earn the highest salary in their department.",
+      "question_sha256": "f94e17719b35cc485cccf99d11861e6218715a99db9e61e9b3e8b9ef9edd72fd",
+      "gold_sql": "SELECT e.employee_id, e.first_name, e.last_name, d.department_name, s.amount FROM employees e JOIN departments d ON e.department_id = d.department_id JOIN salaries s ON e.employee_id = s.employee_id WHERE s.amount = (SELECT MAX(s2.amount) FROM employees e2 JOIN salaries s2 ON e2.employee_id = s2.employee_id WHERE e2.department_id = e.department_id)",
+      "gold_sql_sha256": "17190c0abffa5d1a0288441b2e5e200ce6f1b7a10353c7d47a75b09bf64ca2c6",
+      "combined_sha256": "0b7d1a0348360a13ccdba330895b26bb139a257a9fa20b72cece7f384c31aae9"
+    },
+    "company_041": {
+      "question": "Calculate the number of orders placed in each month.",
+      "question_sha256": "c1eaa92008c4737a158d85fc92fbbbd557521f46ffa49fc9a28f1421672d3a24",
+      "gold_sql": "SELECT DATE_TRUNC('month', order_date) AS order_month, COUNT(*) AS order_count FROM orders GROUP BY DATE_TRUNC('month', order_date) ORDER BY order_month",
+      "gold_sql_sha256": "7490a16164eb8608f10507fec7c6ff76bd16b47579711671201358d1b69d4386",
+      "combined_sha256": "52272487a18e405bbea32a370833b770c2e99d803be5b34e880834a7e5b121cf"
+    },
+    "company_042": {
+      "question": "Calculate the total transaction amount for each month.",
+      "question_sha256": "f7d6258095f33a00e6582e70a2ef45b643bdb572a8ec81291788090fe07503f2",
+      "gold_sql": "SELECT DATE_TRUNC('month', transaction_date) AS transaction_month, SUM(amount) AS total_amount FROM transactions GROUP BY DATE_TRUNC('month', transaction_date) ORDER BY transaction_month",
+      "gold_sql_sha256": "2d2ef98ed66f62c5eaa758cfdd2f27726206d2f8afa2f3b3bd7f4930b617834f",
+      "combined_sha256": "a3279ba4e6b439ee8e3caf9ba8f55d86cd19cf12ea98132e265c4fe2d45fa3c9"
+    },
+    "company_043": {
+      "question": "Find the earliest order date for each customer.",
+      "question_sha256": "8b2bd820437f7daf697ec6268ded318e93a39e522d821a2f40677bc52516c9e5",
+      "gold_sql": "SELECT customer_id, MIN(order_date) AS first_order_date FROM orders GROUP BY customer_id",
+      "gold_sql_sha256": "1b5e23dbd5e744b5e18e3727ea55c6ff400394c429aed301b33721276751b700",
+      "combined_sha256": "d374597e92f49c1e9e9847473a1b48d7ae1bd04e6cf6403094c16bc1ea0db803"
+    },
+    "company_044": {
+      "question": "Find customers who have placed at least five orders.",
+      "question_sha256": "71cae64a7dde76fbf8bb3f27497d7f3758111451d851af31daa83fd897fcddce",
+      "gold_sql": "SELECT customer_id, COUNT(*) AS order_count FROM orders GROUP BY customer_id HAVING COUNT(*) >= 5",
+      "gold_sql_sha256": "ad005a52a901b064980e2f90f6e8ee660ce9af5161a0dfb58232b7e7134c5ed9",
+      "combined_sha256": "b02f2e7fa167d266023c8209e1d89b817a30a6ec2bbb2dba9a8f70f8b345ca38"
+    },
+    "company_045": {
+      "question": "Show the total salary expense for each department.",
+      "question_sha256": "6e432655ddbbcc357769e21f1ada7f13e6f3a41de2053f6d2ff7fb1c79a3eb0e",
+      "gold_sql": "SELECT d.department_name, SUM(s.amount) AS salary_expense FROM departments d JOIN employees e ON d.department_id = e.department_id JOIN salaries s ON e.employee_id = s.employee_id GROUP BY d.department_id, d.department_name",
+      "gold_sql_sha256": "a75d76f5fbdb3f7a1e5972b9899993330947665c7d07edb2613397c96dd76401",
+      "combined_sha256": "c890652fd11ea42228fe3a1267b7b2320752882ce6da69d7a342f08958a9d888"
+    },
+    "company_046": {
+      "question": "Find customers who have made at least one transaction greater than 1000.",
+      "question_sha256": "d22cacf1eaa69b934f021308ccd8e194a32d4a3d578048ab3b6280b41dc96ddc",
+      "gold_sql": "SELECT DISTINCT c.customer_id, c.first_name, c.last_name FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN transactions t ON o.order_id = t.order_id WHERE t.amount > 1000",
+      "gold_sql_sha256": "3ab67911bd17d3fd29da0fef4e4231db632d4642c7faccba55dfe38d5b46fc58",
+      "combined_sha256": "b29712ea5dbb346b6db8ad6a6a9840160c216420c5606fb6391d8e8776c50979"
+    },
+    "company_047": {
+      "question": "Calculate the average transaction amount for each payment method.",
+      "question_sha256": "d4ffaf8040d78b06f6c44fec4bb6142c88fd578fbf25b9bf6b581139a8c45292",
+      "gold_sql": "SELECT payment_method, AVG(amount) AS average_transaction_amount FROM transactions GROUP BY payment_method",
+      "gold_sql_sha256": "884b2e8b4df0184ef3a1076d908e05b156e8003fd86b5286a281cfe3621f88bc",
+      "combined_sha256": "b1093f21f32039bef4d6450007e2fafb311a2524e577129aa1fefd49505c96b3"
+    },
+    "company_048": {
+      "question": "Find departments that have more than ten employees.",
+      "question_sha256": "40e14821352997a354451701e26d4962b71ce407ae76d4229618eb40dbb55496",
+      "gold_sql": "SELECT d.department_name, COUNT(e.employee_id) AS employee_count FROM departments d JOIN employees e ON d.department_id = e.department_id GROUP BY d.department_id, d.department_name HAVING COUNT(e.employee_id) > 10",
+      "gold_sql_sha256": "bd835fa2cdee4fedf43669989a425f0291612326c0e58531782224f4d44b47db",
+      "combined_sha256": "9e93251ef037cf7f80d100b416feba4c4ffb0df183e46cfcb73e304ce0cd6860"
+    },
+    "company_049": {
+      "question": "Show all salary records effective after January 1, 2025.",
+      "question_sha256": "2868f29ef0ffaf0617c09ce3dad4b54e0fa0c5b14c6738101004b16ab313e92f",
+      "gold_sql": "SELECT * FROM salaries WHERE effective_date > '2025-01-01'",
+      "gold_sql_sha256": "b2fa3fdc551612ac2405f53567edc09626ab1141ac8d4214e63e79c464908eff",
+      "combined_sha256": "41de662acb8da7f658cd62756d0339355f3047391a361942df0df78e463723a7"
+    },
+    "company_050": {
+      "question": "Find the customer who has placed the most orders.",
+      "question_sha256": "d973e3841ab6443f0add796d661614f9c4de7245bae492ed3ebd64e93ca64f22",
+      "gold_sql": "SELECT c.customer_id, c.first_name, c.last_name, COUNT(o.order_id) AS order_count FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.first_name, c.last_name ORDER BY order_count DESC LIMIT 1",
+      "gold_sql_sha256": "c7b6853abf6701ce5e86dcfd3d9df3e7e7159a357ec9959c829b13673d5d3ffc",
+      "combined_sha256": "95fb85eeba3de1ad0b415ea5230b3ef1acd8777a8bb634b74aa1ab857be15fc3"
+    },
+    "company_051": {
+      "question": "Calculate the total transaction amount for each customer.",
+      "question_sha256": "cf8f3c113590adcc858817e3ea6049cfa42c8561aedb08a39c7ae41f8b344120",
+      "gold_sql": "SELECT c.customer_id, c.first_name, c.last_name, SUM(t.amount) AS total_transaction_amount FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN transactions t ON o.order_id = t.order_id GROUP BY c.customer_id, c.first_name, c.last_name",
+      "gold_sql_sha256": "7802b35cfdfe25fc821cbe0543186a224c46c382513a54218546883ae84632ca",
+      "combined_sha256": "368b31c9a93b6d38e0d12e065ba07107f4fd2ffb9d620f2896eb04c649daea3e"
+    },
+    "company_052": {
+      "question": "Find orders whose total amount is higher than the average order amount.",
+      "question_sha256": "6260cde5781010be25d575bccb77c167599b5f325169d6c0f30d16f77c509f23",
+      "gold_sql": "SELECT order_id, customer_id, total_amount FROM orders WHERE total_amount > (SELECT AVG(total_amount) FROM orders)",
+      "gold_sql_sha256": "7402b5cec8e317b9781a99d457ecd081b9ad9661f191609dacac687b813c6594",
+      "combined_sha256": "12802f41416c9f8f0fc932c9db6a1d0c72aa4d59ea16f8b7dea5c66a3a48511b"
+    },
+    "company_053": {
+      "question": "Show the number of employees hired in each year.",
+      "question_sha256": "9f2335fc823509e57d98f0292c851a3f35405a0d1f3c9dd7f667740425d6e5d3",
+      "gold_sql": "SELECT EXTRACT(YEAR FROM hire_date) AS hire_year, COUNT(*) AS employee_count FROM employees GROUP BY EXTRACT(YEAR FROM hire_date) ORDER BY hire_year",
+      "gold_sql_sha256": "fb859e498d0ac4e206ddf5007ca05985661767f7a15079d3b8d41f55479f7c38",
+      "combined_sha256": "89015cb7326ff1c56136e3bd0fc3c7ce67660ebf1c0f7c6a679d9bfb75a4f8cc"
+    },
+    "company_054": {
+      "question": "Find customers who have never made a completed transaction.",
+      "question_sha256": "cb5786665fd8e61acfde0d558bd66b405080dea69cd4f1155bed271aaac20aae",
+      "gold_sql": "SELECT c.customer_id, c.first_name, c.last_name FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o JOIN transactions t ON o.order_id = t.order_id WHERE o.customer_id = c.customer_id AND t.status = 'completed')",
+      "gold_sql_sha256": "e6b360f44fe3384f1aa1b0dfe985f65d9bc7abb3ed571b8081c5efedf8f1fd42",
+      "combined_sha256": "3307d8e2e78c47fbadecf85bde1a94243f78046fb4ad4b0ea7f2045174023e9d"
+    },
+    "company_055": {
+      "question": "Calculate the total number of orders and total revenue for each customer country.",
+      "question_sha256": "8c803e24d07524488f97c0170f326a359dbb5e3e5a0bcae6d9a6c33dcbd8722a",
+      "gold_sql": "SELECT c.country, COUNT(o.order_id) AS order_count, SUM(o.total_amount) AS total_revenue FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.country",
+      "gold_sql_sha256": "237cecef99af8185dbbd744af4b4ef8882a0be4e228ea51260e2d78c958db7c3",
+      "combined_sha256": "be474b99d8deabcfbcc17f27d2330a7bcdf226f772f5be868d360b0fceb42450"
+    },
+    "company_056": {
+      "question": "Find employees who earn more than the average salary in their own department.",
+      "question_sha256": "6f0babea7adc43667b9cf56eaf402c6b88a8720e6a5acec6cfecd74adc0584cb",
+      "gold_sql": "SELECT e.employee_id, e.first_name, e.last_name, s.amount FROM employees e JOIN salaries s ON e.employee_id = s.employee_id WHERE s.amount > (SELECT AVG(s2.amount) FROM employees e2 JOIN salaries s2 ON e2.employee_id = s2.employee_id WHERE e2.department_id = e.department_id)",
+      "gold_sql_sha256": "40232a48da5d7b05ce5d31ca29367214f5cbbfcf9b1d7093b533d087a1b5d3b5",
+      "combined_sha256": "9f455e35fadcf1f9f4a33a1c3f28b0be426ba423d48a21f8d283f73dfa2976b8"
+    },
+    "company_057": {
+      "question": "Show the latest salary record for every employee.",
+      "question_sha256": "2dd98cfeef1ba304449933d7882691a9e85cb739dbee52c20be1933443432530",
+      "gold_sql": "SELECT DISTINCT ON (employee_id) employee_id, amount, effective_date FROM salaries ORDER BY employee_id, effective_date DESC, salary_id DESC",
+      "gold_sql_sha256": "b96dd05f950501e8ed2bf95d59a0d3f394e5020745215bc071cf7eaca24687e6",
+      "combined_sha256": "4c423096ee4436af89cb0c866fcfb742257a5c10ad6d3ac799bc97bcf2cc28f8"
+    },
+    "company_058": {
+      "question": "Calculate the number of orders for each order status in each month.",
+      "question_sha256": "999ef3844f18f12d3e311d92ad2e0eb74acac98e4d9128b287f8d2a38b916dd7",
+      "gold_sql": "SELECT DATE_TRUNC('month', order_date) AS order_month, status, COUNT(*) AS order_count FROM orders GROUP BY DATE_TRUNC('month', order_date), status ORDER BY order_month, status",
+      "gold_sql_sha256": "098b31673d83e019f9ee924d4e11854ffa434c4055f580ec2b8301e75cb01448",
+      "combined_sha256": "b95b2c7a0591ac5bfcb95e07d1a54bc568c374e406c8cc32799c471620fbcd48"
+    },
+    "company_059": {
+      "question": "Find customers whose total transaction amount is greater than 5000.",
+      "question_sha256": "59175615407737bac8aff72a326d2b829cfb2573c99037f22de40f105a482ae7",
+      "gold_sql": "SELECT c.customer_id, c.first_name, c.last_name, SUM(t.amount) AS total_transaction_amount FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN transactions t ON o.order_id = t.order_id GROUP BY c.customer_id, c.first_name, c.last_name HAVING SUM(t.amount) > 5000",
+      "gold_sql_sha256": "9df607808df29d82682dba0ffd973b795f5054c442bb58a8d4a3d21c7ffbbc32",
+      "combined_sha256": "f150851139159ea54131604efb6b985d858b3589b8163f14aa4b5641a27654b7"
+    },
+    "company_060": {
+      "question": "Find the department with the highest average employee salary.",
+      "question_sha256": "0c90b51fee2a56f4d278e44da95e88b1f50993c6a0d32dd074b47055fbcfe49c",
+      "gold_sql": "SELECT d.department_name, AVG(s.amount) AS average_salary FROM departments d JOIN employees e ON d.department_id = e.department_id JOIN salaries s ON e.employee_id = s.employee_id GROUP BY d.department_id, d.department_name ORDER BY average_salary DESC LIMIT 1",
+      "gold_sql_sha256": "c941ec9b7ccb950f3389b1f7a497ecd922bc2c137c709917cf55dad6cffa56b3",
+      "combined_sha256": "fd8c55784e96eb6c0e1f1c3c0dd52a35b552419015535aae0fc4793ed3209c76"
+    }
+  },
+  "dev_question_hashes": {
+    "company_001": {
+      "question_sha256": "7d35bee26435fb73c902170985171de02e1fdd1706fdc973460c17e402785368",
+      "gold_sql_sha256": "e663ebda6b8c49421a50b863d91eeb8d13e80abb0b20923613c2e42da609a99e"
+    },
+    "company_002": {
+      "question_sha256": "e2e754800fd8f89ca6b4b9fff67787a96e5435faac4ddb8215107523d8dff361",
+      "gold_sql_sha256": "fcd4dec5f408472a8079bff23f0a7bbb6e941e7b06677cb9e5aa89d075a04835"
+    },
+    "company_003": {
+      "question_sha256": "34325b39c4bc9941c5fa3a7f979385adbe33b23442ee3ee6fb2e1d74867ae3b0",
+      "gold_sql_sha256": "551d131e7db703e20b501686b1ed8483c8d16c26bbffb879a735d3e466ee1908"
+    },
+    "company_004": {
+      "question_sha256": "6eb9c6ee466009d4f2e6a4b98b1587bad2630d94ca69be0b0da6b5b270e737b5",
+      "gold_sql_sha256": "3849ba6c3f722fecedfcf23519e4544b4614a8b3d8349131cc09889c08ca5ff0"
+    },
+    "company_005": {
+      "question_sha256": "ebb670d07149f89605fd6f11bc224cfb4edf8e64e0d54c5ad89c8776f7f9a210",
+      "gold_sql_sha256": "a4b7bfd29bb07be65ab3cdf68aa2d9d35a2baafaf069e5917908c96df55c2bda"
+    },
+    "company_006": {
+      "question_sha256": "5d6af30418fb72eb1d5d0bd7f26651fece92558f8489cb7401ce35d5508dc095",
+      "gold_sql_sha256": "116393df0efd683114f69772889d2974e610b85cabe6ecac52183b6571d06a51"
+    },
+    "company_007": {
+      "question_sha256": "737f2e98011756e52133d1274f62c471618e1e5adc4adda092b6f6c3cb05f19b",
+      "gold_sql_sha256": "e832b5b366ae3346ebdfee9dbd226d991d06ace1a444974b7aa056254971af44"
+    },
+    "company_008": {
+      "question_sha256": "f467cd0ea6056784763af7ed0ca4e53a1a642122f3d508b711f598e1feb66478",
+      "gold_sql_sha256": "e2daa234296425e53d59fcad5679a2239497abe1301214ac545d2475750f8707"
+    },
+    "company_009": {
+      "question_sha256": "0f85543c94e42c743189834741f2853a9be1c881717a7ee5279513d7c3faaa5b",
+      "gold_sql_sha256": "27968721401731aa9e55af0f4d66928d2ff1134a4439d5113c58e6a257f95491"
+    },
+    "company_010": {
+      "question_sha256": "b4baa29f516b056740d33114ae0755b742ed98f605a3c57eeec78e907548f543",
+      "gold_sql_sha256": "7da9c552c64ef972dfd263a6ddc92d552e73fb1352ab9fed62c6d1993535766c"
+    },
+    "company_011": {
+      "question_sha256": "7264bb395c6d79964f58ea4aa68f5ac559985556704e5c11c85a19724757bd0a",
+      "gold_sql_sha256": "f5b34a80386a0db3e8d16c041a8b88ce5d550e38d2951a497332e4b19df33628"
+    },
+    "company_012": {
+      "question_sha256": "aaa337df2bd01eff438b2d4eaaafeb1bbb6b05d20fcee9cb1f0578603c25ada2",
+      "gold_sql_sha256": "b2721da8c518b8b1952ff9881496e6152bae3505a0530b5b1dc19bb68255a118"
+    },
+    "company_013": {
+      "question_sha256": "0e40421006315f7c76a7b4ba7d061af4fef5330e9ca6c7df188f40a698d18265",
+      "gold_sql_sha256": "181aebaf2f08a48bafda1ee33ae17b164d4733ea46b706e1650ef525323296fa"
+    },
+    "company_014": {
+      "question_sha256": "c7f981f9a4c3e1b41bb666a5a8884621193d2500dd268016aa908ed8646e3ab8",
+      "gold_sql_sha256": "9efec18bd19c577b2c9588e0c8fa743a6abe764ab0aace9683b00b888365a894"
+    },
+    "company_015": {
+      "question_sha256": "1fb3589558d8dc38db1341a72c87217dd4356b7dd55cdc81be24fa11d26643ae",
+      "gold_sql_sha256": "dbae165455c2e74b02447c2121ba1356fa726e7e72f0cd288edf8883c39183ea"
+    }
+  },
+  "code_hashes": {
+    "app/agent/agent.py": {
+      "sha256": "7da294a4b4c037f220b01808e9c9e37aff434f47a82694e17bdd26dc77fb7897",
+      "size_bytes": 1997
+    },
+    "app/agent/sql_generator.py": {
+      "sha256": "192be86ff69df1a80559bb76016e8d1cb564d083934bd5977bc43667bd27231c",
+      "size_bytes": 11922
+    },
+    "app/llm/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    "app/llm/deepseek_client.py": {
+      "sha256": "0ccb44c2a90a3162ea6caa05e5e1d8d19c93f8a7bab54cbd95a7e552bebee8b9",
+      "size_bytes": 1892
+    },
+    "app/llm/llm_router.py": {
+      "sha256": "8bb6b3d5eb8a42d24d3e9876457dc0f9d10714eebf5a6858ce7949789f9986e8",
+      "size_bytes": 1124
+    },
+    "app/llm/ollama_client.py": {
+      "sha256": "1d72316ed106d0214f174057c0c790c320c707a446c5503fa735501e9abc0dd3",
+      "size_bytes": 1130
+    },
+    "app/recovery/policy.py": {
+      "sha256": "3b5f5b8e9166e42af21d3430a2437e0f6c40fcfab30e987d77f3ff9c8b1e7007",
+      "size_bytes": 1229
+    },
+    "app/schema/data_profiler.py": {
+      "sha256": "7cc8a7b4363984cd36a8880caf122c9d304b6553334bd1657a34a1ce110ea631",
+      "size_bytes": 5590
+    },
+    "app/schema/schema_extractor.py": {
+      "sha256": "0ca4f8cbc7670e61f6c070cb4b18652c193f0d6a87328fbeadf868f43c05277e",
+      "size_bytes": 1836
+    },
+    "app/security/db_privileges.py": {
+      "sha256": "fcce604ca68cf9d735815cfb04907785898a08182fb2a4b7548a221793b401e8",
+      "size_bytes": 4823
+    },
+    "app/security/errors.py": {
+      "sha256": "2b1385e5914391ddf5c2fcc14bc63abface9e330f8beeb0ed4e2d50d24c1e5f4",
+      "size_bytes": 524
+    },
+    "app/sql_engine/dialect.py": {
+      "sha256": "41ea9d3828d75aa826c47d05ddef4b7d0e90172c497cdefa58255186f8f70333",
+      "size_bytes": 1476
+    },
+    "app/sql_engine/sql_executor.py": {
+      "sha256": "2295e357d55172a2ff3b9a0c6dda182fef735ef8f78b85f54d3b4ac81ca8fdda",
+      "size_bytes": 2959
+    },
+    "app/sql_engine/sql_validator.py": {
+      "sha256": "e4c5298cdb2802a675c16e1fec18f47d57070809721f2e81c16ecaafdba405a2",
+      "size_bytes": 3237
+    },
+    "evaluation/benchmark_results.json": {
+      "sha256": "e7078421cfab8fe0721c20ca62430e129741f07b2185be04814356e5deed7ebe",
+      "size_bytes": 10021
+    },
+    "evaluation/benchmark_runner.py": {
+      "sha256": "9eaa8c21cbbc07572dcfeb53f22cb8f11df15387751a15f3ff51d713a7a7adbb",
+      "size_bytes": 15454
+    },
+    "evaluation/company_final_test_questions.json": {
+      "sha256": "aa7c3dbaef01126a7ecc152c79d22378f925f9b1e8a4d589c5475c24bd35a0b5",
+      "size_bytes": 9374
+    },
+    "evaluation/company_final_test_results.json": {
+      "sha256": "a7ee443540036898f5abfa96ee93a80e920c02eb3b527cf5f634da52b2490715",
+      "size_bytes": 31935
+    },
+    "evaluation/company_questions.json": {
+      "sha256": "9cb3af919625ca7454219ae73de4008805df0d8ff64a739caf8c34db5c334281",
+      "size_bytes": 2503
+    },
+    "evaluation/company_vaildation_questions.json": {
+      "sha256": "e943b201e2f4446796b82b46c46a19bf4125fd2fd5397b28f8807fceba6f5f2d",
+      "size_bytes": 4583
+    },
+    "evaluation/dataset_loader.py": {
+      "sha256": "4339c522b093ca2c63b86426b76213579ae2aa3d74849699a7476830f8840b15",
+      "size_bytes": 972
+    },
+    "evaluation/dataset_registry.py": {
+      "sha256": "96ce2b2f1c3c08bbbcfc901472e1dc96d34fc96b871d88ae6025212ba9ab4648",
+      "size_bytes": 5850
+    },
+    "evaluation/datasets/manifest.json": {
+      "sha256": "944e2f740006268046c9adaba19f13e80a73f81dbc69e02dd93539b90ce3cb5c",
+      "size_bytes": 2388
+    },
+    "evaluation/evaluator.py": {
+      "sha256": "46e71fa1d40e38b9faf4ba1ad8001d5455984936165aa6629b565caedee94fe6",
+      "size_bytes": 1199
+    },
+    "evaluation/failure_analyzer.py": {
+      "sha256": "cd7e27495257aadbb436ce4aeaada3e3c860f0598a08d5a29fc337c3f64a0d32",
+      "size_bytes": 20568
+    },
+    "evaluation/metrics.py": {
+      "sha256": "0f26424c2901523ed76a5251a54c5c1e126ab5c733c59e9faf53736a92b41bcf",
+      "size_bytes": 10661
+    },
+    "evaluation/recovery_evaluator.py": {
+      "sha256": "3b94db8c13546ed6386cc1a383d3e2bbc8d9a390a8e04d5833d5da280cc01bb5",
+      "size_bytes": 8634
+    },
+    "evaluation/recovery_results.json": {
+      "sha256": "d540aec3804602e23fea05cdcf5304d0f37c722aa7799184140c56417ed2b244",
+      "size_bytes": 8363
+    },
+    "evaluation/test_bird_evidence.py": {
+      "sha256": "6f414f9610b61bf4789d4638ca77ff52ffa8ab8dc23e84d1f1511b5f4ed64c32",
+      "size_bytes": 1364
+    },
+    "database/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    "database/synthetic_data/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    "database/synthetic_data/generate_data.py": {
+      "sha256": "618691407ab4d4846970e23369308af6ce25f2e012355f9e0b802b11f203f1fc",
+      "size_bytes": 6589
+    },
+    "database/synthetic_data/models.py": {
+      "sha256": "553d53a55fdbec0d5511d1ca1dd0ca516ed62cb875eb0b6e077935ba0befc808",
+      "size_bytes": 2936
+    },
+    "database/test_databases.py": {
+      "sha256": "52c7e1e33b676a5678b2c7ecf60301ba83968e64b62223c8e77d551d754fc3a2",
+      "size_bytes": 1149
+    },
+    "database/test_postgres.py": {
+      "sha256": "34d14d3306e888f2dd74dd548d28a231669fa302e261a129a4917eff33afb7d3",
+      "size_bytes": 844
+    },
+    "database/test_schema_extractor.py": {
+      "sha256": "cdb0556f879875070664c272588e8d93752c6da8592c6cec72828db8991a4bab",
+      "size_bytes": 606
+    },
+    "database/test_sqlite.py": {
+      "sha256": "ff69d85becfc7e831b904f3d916dd15b4dff7ca59310759b071f6271861088de",
+      "size_bytes": 304
+    },
+    "src/text_sql/__init__.py": {
+      "sha256": "db6831b8bcae104823624feed54ee936b785a382a7a046309bfaf4ca961b5179",
+      "size_bytes": 54
+    },
+    "pyproject.toml": {
+      "sha256": "f1ea300d9608036ee16899a11d161343c7dfdb3168bda5000a91b883a8f21fc8",
+      "size_bytes": 570
+    },
+    "uv.lock": {
+      "sha256": "5acfcfcd6e0ce2b71da5f8f5104eb0018ef67a7c5220b6d2a36841a2bdf68eeb",
+      "size_bytes": 71076
+    }
+  },
+  "approval": {
+    "approved": true,
+    "approved_before_phase_1": true,
+    "approved_by": "user_plan_mandate_continuous_execution",
+    "recorded_at_utc": "2026-12-05T13:38:03.109272+00:00",
+    "notes": "Phase 0 freeze verified: 30/30 questions and gold SQL hashed, 30/30 read-only baseline executions recorded (13/30 strict match), zero existing files or data altered."
+  }
+}

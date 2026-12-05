@@ -1,0 +1,152 @@
+[
+  {
+    "id": "log_001",
+    "question": "List the warehouse ID, warehouse code, warehouse name, city, and facility type of all active warehouses that do not have an assigned manager.",
+    "gold_sql": "SELECT warehouse_id, warehouse_code, warehouse_name, city, facility_type FROM warehouses WHERE is_active = TRUE AND manager_name IS NULL"
+  },
+  {
+    "id": "log_002",
+    "question": "Show the product ID, SKU, product name, hazard class, and unit price for active products that have a hazard class assigned and have not been discontinued.",
+    "gold_sql": "SELECT product_id, sku, product_name, hazard_class, unit_price FROM products WHERE hazard_class IS NOT NULL AND discontinued_date IS NULL"
+  },
+  {
+    "id": "log_003",
+    "question": "Find the supplier ID, supplier code, supplier name, lead time in days, and reliability score of preferred suppliers whose lead time is 5 days or less.",
+    "gold_sql": "SELECT supplier_id, supplier_code, supplier_name, lead_time_days, reliability_score FROM suppliers WHERE is_preferred = TRUE AND lead_time_days <= 5"
+  },
+  {
+    "id": "log_004",
+    "question": "List the shipment ID, tracking number, service level, and status of all shipments that have no assigned driver.",
+    "gold_sql": "SELECT shipment_id, tracking_number, service_level, status FROM shipments WHERE driver_id IS NULL"
+  },
+  {
+    "id": "log_005",
+    "question": "Find the vehicle ID, plate number, vehicle type, max payload in kg, and status for active or maintenance vehicles that have no assigned home warehouse.",
+    "gold_sql": "SELECT vehicle_id, plate_number, vehicle_type, max_payload_kg, status FROM vehicles WHERE home_warehouse_id IS NULL AND status IN ('active', 'maintenance')"
+  },
+  {
+    "id": "log_006",
+    "question": "Count the number of shipments and compute the average freight cost for each shipment service level.",
+    "gold_sql": "SELECT service_level, COUNT(*) AS shipment_count, AVG(freight_cost) AS avg_freight_cost FROM shipments GROUP BY service_level"
+  },
+  {
+    "id": "log_007",
+    "question": "Show each purchase order status along with the count of purchase orders and the sum of total cost.",
+    "gold_sql": "SELECT status, COUNT(*) AS po_count, SUM(total_cost) AS total_cost FROM purchase_orders GROUP BY status"
+  },
+  {
+    "id": "log_008",
+    "question": "Find product names that appear more than once in the products table along with the count of SKUs sharing each name.",
+    "gold_sql": "SELECT product_name, COUNT(*) AS sku_count FROM products GROUP BY product_name HAVING COUNT(*) > 1"
+  },
+  {
+    "id": "log_009",
+    "question": "Find Enterprise or Retail customers with at least 5 shipments, returning the customer ID, account code, company name, and shipment count.",
+    "gold_sql": "SELECT c.customer_id, c.account_code, c.company_name, COUNT(s.shipment_id) AS shipment_count FROM customers c JOIN shipments s ON s.customer_id = c.customer_id WHERE c.segment IN ('Enterprise', 'Retail') GROUP BY c.customer_id, c.account_code, c.company_name HAVING COUNT(s.shipment_id) >= 5"
+  },
+  {
+    "id": "log_010",
+    "question": "Find warehouse and product pairs whose net inventory quantity (sum of quantity_delta across inventory transactions) equals zero, showing warehouse ID, warehouse code, product ID, SKU, and net quantity.",
+    "gold_sql": "SELECT w.warehouse_id, w.warehouse_code, p.product_id, p.sku, SUM(it.quantity_delta) AS net_quantity FROM inventory_transactions it JOIN warehouses w ON w.warehouse_id = it.warehouse_id JOIN products p ON p.product_id = it.product_id GROUP BY w.warehouse_id, w.warehouse_code, p.product_id, p.sku HAVING SUM(it.quantity_delta) = 0"
+  },
+  {
+    "id": "log_011",
+    "question": "Summarize returns by return reason, showing the return reason, return count, total returned quantity, and total refund amount.",
+    "gold_sql": "SELECT return_reason, COUNT(*) AS return_count, SUM(return_qty) AS total_returned_qty, SUM(refund_amount) AS total_refund_amount FROM returns GROUP BY return_reason"
+  },
+  {
+    "id": "log_012",
+    "question": "List the driver ID, employee code, full name, home warehouse name, and assigned primary vehicle plate number for all active drivers, including drivers without a primary vehicle.",
+    "gold_sql": "SELECT d.driver_id, d.employee_code, d.full_name, w.warehouse_name, v.plate_number FROM drivers d JOIN warehouses w ON d.home_warehouse_id = w.warehouse_id LEFT JOIN vehicles v ON d.primary_vehicle_id = v.vehicle_id WHERE d.employment_status = 'active'"
+  },
+  {
+    "id": "log_013",
+    "question": "Show the purchase order ID, PO number, supplier name, warehouse name, product SKU, ordered quantity, and total cost for all cancelled purchase orders.",
+    "gold_sql": "SELECT po.purchase_order_id, po.po_number, s.supplier_name, w.warehouse_name, p.sku, po.ordered_qty, po.total_cost FROM purchase_orders po JOIN suppliers s ON s.supplier_id = po.supplier_id JOIN warehouses w ON w.warehouse_id = po.warehouse_id JOIN products p ON p.product_id = po.product_id WHERE po.status = 'cancelled'"
+  },
+  {
+    "id": "log_014",
+    "question": "Show the shipment item ID, tracking number, SKU, product name, quantity, discount percentage, and line total for all shipment items that have a non-null discount percentage.",
+    "gold_sql": "SELECT si.shipment_item_id, sh.tracking_number, p.sku, p.product_name, si.quantity, si.discount_pct, si.line_total FROM shipment_items si JOIN shipments sh ON sh.shipment_id = si.shipment_id JOIN products p ON p.product_id = si.product_id WHERE si.discount_pct IS NOT NULL"
+  },
+  {
+    "id": "log_015",
+    "question": "List the return ID, RMA number, customer company name, product SKU, return quantity, refund amount, and disposition for returns that have not yet been restocked.",
+    "gold_sql": "SELECT r.return_id, r.rma_number, c.company_name, p.sku, r.return_qty, r.refund_amount, r.disposition FROM returns r JOIN customers c ON c.customer_id = r.customer_id JOIN shipment_items si ON si.shipment_item_id = r.shipment_item_id JOIN products p ON p.product_id = si.product_id WHERE r.restocked_at IS NULL"
+  },
+  {
+    "id": "log_016",
+    "question": "Show all delay exception delivery events with event ID, shipment tracking number, event timestamp, location city, delay reason, and the facility warehouse name when available.",
+    "gold_sql": "SELECT de.event_id, sh.tracking_number, de.event_timestamp, de.location_city, de.delay_reason, w.warehouse_name FROM delivery_events de JOIN shipments sh ON sh.shipment_id = de.shipment_id LEFT JOIN warehouses w ON w.warehouse_id = de.facility_warehouse_id WHERE de.event_type = 'delay_exception'"
+  },
+  {
+    "id": "log_017",
+    "question": "For every supplier, find the total ordered quantity from received purchase orders, including suppliers with zero received orders (use 0 when none), showing supplier ID, supplier code, supplier name, and total received quantity.",
+    "gold_sql": "SELECT s.supplier_id, s.supplier_code, s.supplier_name, COALESCE(SUM(po.ordered_qty), 0) AS total_received_qty FROM suppliers s LEFT JOIN purchase_orders po ON po.supplier_id = s.supplier_id AND po.status = 'received' GROUP BY s.supplier_id, s.supplier_code, s.supplier_name"
+  },
+  {
+    "id": "log_018",
+    "question": "Show every warehouse's ID, warehouse code, warehouse name, and total count of originating shipments, including warehouses with zero shipments.",
+    "gold_sql": "SELECT w.warehouse_id, w.warehouse_code, w.warehouse_name, COUNT(s.shipment_id) AS shipment_count FROM warehouses w LEFT JOIN shipments s ON s.origin_warehouse_id = w.warehouse_id GROUP BY w.warehouse_id, w.warehouse_code, w.warehouse_name"
+  },
+  {
+    "id": "log_019",
+    "question": "Find the product ID, SKU, product name, and category of all products that have never appeared in any shipment item.",
+    "gold_sql": "SELECT p.product_id, p.sku, p.product_name, p.category FROM products p WHERE NOT EXISTS (SELECT 1 FROM shipment_items si WHERE si.product_id = p.product_id)"
+  },
+  {
+    "id": "log_020",
+    "question": "List the shipment ID, tracking number, status, and customer company name for all shipments that have zero recorded delivery events.",
+    "gold_sql": "SELECT sh.shipment_id, sh.tracking_number, sh.status, c.company_name FROM shipments sh JOIN customers c ON c.customer_id = sh.customer_id WHERE NOT EXISTS (SELECT 1 FROM delivery_events de WHERE de.shipment_id = sh.shipment_id)"
+  },
+  {
+    "id": "log_021",
+    "question": "Find the customer ID, account code, company name, and segment for customers who have never placed a shipment.",
+    "gold_sql": "SELECT c.customer_id, c.account_code, c.company_name, c.segment FROM customers c WHERE NOT EXISTS (SELECT 1 FROM shipments sh WHERE sh.customer_id = c.customer_id)"
+  },
+  {
+    "id": "log_022",
+    "question": "Count how many shipments originating from each warehouse were delivered after their promised delivery date, returning warehouse ID, warehouse code, warehouse name, and late shipment count for warehouses with at least one late delivery.",
+    "gold_sql": "SELECT w.warehouse_id, w.warehouse_code, w.warehouse_name, COUNT(sh.shipment_id) AS late_shipment_count FROM warehouses w JOIN shipments sh ON sh.origin_warehouse_id = w.warehouse_id WHERE sh.actual_delivery_at IS NOT NULL AND sh.actual_delivery_at::date > sh.promised_delivery_date GROUP BY w.warehouse_id, w.warehouse_code, w.warehouse_name"
+  },
+  {
+    "id": "log_023",
+    "question": "Show the monthly shipment count and total freight cost for shipments ordered in calendar year 2026, formatted as YYYY-MM (UTC) and sorted chronologically by month.",
+    "gold_sql": "SELECT TO_CHAR(order_timestamp AT TIME ZONE 'UTC', 'YYYY-MM') AS order_month, COUNT(*) AS shipment_count, SUM(freight_cost) AS total_freight_cost FROM shipments WHERE order_timestamp >= TIMESTAMPTZ '2026-01-01 00:00:00+00' AND order_timestamp < TIMESTAMPTZ '2027-01-01 00:00:00+00' GROUP BY TO_CHAR(order_timestamp AT TIME ZONE 'UTC', 'YYYY-MM') ORDER BY order_month ASC"
+  },
+  {
+    "id": "log_024",
+    "question": "Find all shipments whose freight cost exceeds the average freight cost of delivered shipments, showing shipment ID, tracking number, service level, and freight cost.",
+    "gold_sql": "SELECT shipment_id, tracking_number, service_level, freight_cost FROM shipments WHERE freight_cost > (SELECT AVG(freight_cost) FROM shipments WHERE status = 'delivered')"
+  },
+  {
+    "id": "log_025",
+    "question": "Find the top 5 products by total quantity shipped across non-cancelled shipments, returning product ID, SKU, product name, and total quantity ordered from highest to lowest.",
+    "gold_sql": "SELECT p.product_id, p.sku, p.product_name, SUM(si.quantity) AS total_quantity FROM products p JOIN shipment_items si ON si.product_id = p.product_id JOIN shipments sh ON sh.shipment_id = si.shipment_id WHERE sh.status <> 'cancelled' GROUP BY p.product_id, p.sku, p.product_name ORDER BY total_quantity DESC LIMIT 5"
+  },
+  {
+    "id": "log_026",
+    "question": "For each product category, find the product(s) with the highest unit price, returning category, product ID, SKU, product name, and unit price.",
+    "gold_sql": "SELECT category, product_id, sku, product_name, unit_price FROM (SELECT category, product_id, sku, product_name, unit_price, RANK() OVER (PARTITION BY category ORDER BY unit_price DESC) AS rnk FROM products) ranked WHERE rnk = 1"
+  },
+  {
+    "id": "log_027",
+    "question": "For every warehouse, compute gross shipped item sales (excluding cancelled shipments) and total return refunds, returning warehouse ID, warehouse code, warehouse name, gross sales, and total refunds (use 0 when none).",
+    "gold_sql": "WITH warehouse_sales AS (SELECT sh.origin_warehouse_id AS warehouse_id, COALESCE(SUM(si.line_total), 0) AS gross_sales FROM shipments sh JOIN shipment_items si ON si.shipment_id = sh.shipment_id WHERE sh.status <> 'cancelled' GROUP BY sh.origin_warehouse_id), warehouse_refunds AS (SELECT warehouse_id, COALESCE(SUM(refund_amount), 0) AS total_refunds FROM returns GROUP BY warehouse_id) SELECT w.warehouse_id, w.warehouse_code, w.warehouse_name, COALESCE(ws.gross_sales, 0) AS gross_sales, COALESCE(wr.total_refunds, 0) AS total_refunds FROM warehouses w LEFT JOIN warehouse_sales ws ON ws.warehouse_id = w.warehouse_id LEFT JOIN warehouse_refunds wr ON wr.warehouse_id = w.warehouse_id"
+  },
+  {
+    "id": "log_028",
+    "question": "Find warehouses whose total net inventory valuation (sum of quantity_delta multiplied by unit_valuation) exceeds 1200000, returning warehouse ID, warehouse code, warehouse name, and total inventory value.",
+    "gold_sql": "SELECT w.warehouse_id, w.warehouse_code, w.warehouse_name, SUM(it.quantity_delta * it.unit_valuation) AS total_inventory_value FROM warehouses w JOIN inventory_transactions it ON it.warehouse_id = w.warehouse_id GROUP BY w.warehouse_id, w.warehouse_code, w.warehouse_name HAVING SUM(it.quantity_delta * it.unit_valuation) > 1200000"
+  },
+  {
+    "id": "log_029",
+    "question": "Find the active driver(s) who completed the highest number of delivered shipments, returning driver ID, employee code, full name, and delivered count.",
+    "gold_sql": "WITH driver_deliveries AS (SELECT d.driver_id, d.employee_code, d.full_name, COUNT(sh.shipment_id) AS delivered_count FROM drivers d LEFT JOIN shipments sh ON sh.driver_id = d.driver_id AND sh.status = 'delivered' WHERE d.employment_status = 'active' GROUP BY d.driver_id, d.employee_code, d.full_name) SELECT driver_id, employee_code, full_name, delivered_count FROM driver_deliveries WHERE delivered_count = (SELECT MAX(delivered_count) FROM driver_deliveries)"
+  },
+  {
+    "id": "log_030",
+    "question": "For suppliers with at least 5 received purchase orders, show supplier ID, supplier code, supplier name, received PO count, and average actual lead time in days (received_date minus order_date) rounded to 2 decimal places.",
+    "gold_sql": "SELECT s.supplier_id, s.supplier_code, s.supplier_name, COUNT(*) AS received_po_count, ROUND(AVG((po.received_date - po.order_date)::numeric), 2) AS avg_actual_lead_days FROM suppliers s JOIN purchase_orders po ON po.supplier_id = s.supplier_id WHERE po.status = 'received' AND po.received_date IS NOT NULL GROUP BY s.supplier_id, s.supplier_code, s.supplier_name HAVING COUNT(*) >= 5"
+  }
+]

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "blind_bird_001",
+    "db_id": "california_schools",
+    "question": "How many active charter schools in Alameda County are listed in the schools table?",
+    "gold_sql": "SELECT COUNT(*) AS active_charter_count FROM schools WHERE County = 'Alameda' AND StatusType = 'Active' AND Charter = 1",
+    "alt_gold_sql": "SELECT SUM(CASE WHEN County = 'Alameda' AND StatusType = 'Active' AND Charter = 1 THEN 1 ELSE 0 END) AS active_charter_count FROM schools",
+    "difficulty": "simple",
+    "evidence": "Active schools have StatusType = 'Active'. Charter schools have Charter = 1."
+  },
+  {
+    "id": "blind_bird_002",
+    "db_id": "california_schools",
+    "question": "List the CDSCode, school name, and total average SAT score (AvgScrRead + AvgScrMath + AvgScrWrite) of the top 5 schools in Fresno County by total average SAT score, breaking ties by CDSCode ascending.",
+    "gold_sql": "SELECT s.CDSCode, s.School, (sat.AvgScrRead + sat.AvgScrMath + sat.AvgScrWrite) AS total_avg_sat FROM schools s JOIN satscores sat ON s.CDSCode = sat.cds WHERE s.County = 'Fresno' AND sat.AvgScrRead IS NOT NULL AND sat.AvgScrMath IS NOT NULL AND sat.AvgScrWrite IS NOT NULL ORDER BY total_avg_sat DESC, s.CDSCode ASC LIMIT 5",
+    "alt_gold_sql": "WITH scores AS (SELECT cds, AvgScrRead + AvgScrMath + AvgScrWrite AS total_avg_sat FROM satscores WHERE AvgScrRead IS NOT NULL AND AvgScrMath IS NOT NULL AND AvgScrWrite IS NOT NULL) SELECT s.CDSCode, s.School, sc.total_avg_sat FROM schools s JOIN scores sc ON s.CDSCode = sc.cds WHERE s.County = 'Fresno' ORDER BY sc.total_avg_sat DESC, s.CDSCode ASC LIMIT 5",
+    "difficulty": "moderate",
+    "evidence": "Total average SAT score = AvgScrRead + AvgScrMath + AvgScrWrite."
+  },
+  {
+    "id": "blind_bird_003",
+    "db_id": "card_games",
+    "question": "Count how many distinct cards (by uuid) have 'Legal' status in the 'commander' format for each border color, showing borderColor and legal card count.",
+    "gold_sql": "SELECT c.borderColor, COUNT(DISTINCT c.uuid) AS legal_card_count FROM cards c JOIN legalities l ON c.uuid = l.uuid WHERE l.format = 'commander' AND l.status = 'Legal' GROUP BY c.borderColor",
+    "alt_gold_sql": "WITH cmd_legal AS (SELECT DISTINCT uuid FROM legalities WHERE format = 'commander' AND status = 'Legal') SELECT c.borderColor, COUNT(DISTINCT c.uuid) AS legal_card_count FROM cards c JOIN cmd_legal cl ON c.uuid = cl.uuid GROUP BY c.borderColor",
+    "difficulty": "moderate",
+    "evidence": null
+  },
+  {
+    "id": "blind_bird_004",
+    "db_id": "card_games",
+    "question": "Find the set code, set name, and average converted mana cost of the top 3 sets with the highest average converted mana cost across their cards, considering only sets with at least 50 cards and breaking ties by set code ascending.",
+    "gold_sql": "SELECT s.code, s.name, AVG(c.convertedManaCost) AS avg_cmc FROM sets s JOIN cards c ON s.code = c.setCode GROUP BY s.code, s.name HAVING COUNT(c.id) >= 50 ORDER BY avg_cmc DESC, s.code ASC LIMIT 3",
+    "alt_gold_sql": "WITH set_stats AS (SELECT setCode, AVG(convertedManaCost) AS avg_cmc, COUNT(*) AS card_cnt FROM cards GROUP BY setCode HAVING COUNT(*) >= 50) SELECT s.code, s.name, ss.avg_cmc FROM sets s JOIN set_stats ss ON s.code = ss.setCode ORDER BY ss.avg_cmc DESC, s.code ASC LIMIT 3",
+    "difficulty": "challenging",
+    "evidence": null
+  },
+  {
+    "id": "blind_bird_005",
+    "db_id": "codebase_community",
+    "question": "Show the user ID, display name, and total number of badges earned for the top 5 users with the most badges, breaking ties by user ID ascending.",
+    "gold_sql": "SELECT u.Id, u.DisplayName, COUNT(b.Id) AS badge_count FROM users u JOIN badges b ON u.Id = b.UserId GROUP BY u.Id, u.DisplayName ORDER BY badge_count DESC, u.Id ASC LIMIT 5",
+    "alt_gold_sql": "WITH bcounts AS (SELECT UserId, COUNT(*) AS badge_count FROM badges GROUP BY UserId) SELECT u.Id, u.DisplayName, bc.badge_count FROM users u JOIN bcounts bc ON u.Id = bc.UserId ORDER BY bc.badge_count DESC, u.Id ASC LIMIT 5",
+    "difficulty": "moderate",
+    "evidence": null
+  },
+  {
+    "id": "blind_bird_006",
+    "db_id": "codebase_community",
+    "question": "Calculate the percentage of questions (PostTypeId = 1) that have a non-null AcceptedAnswerId, rounded to 2 decimal places.",
+    "gold_sql": "SELECT ROUND(100.0 * SUM(CASE WHEN AcceptedAnswerId IS NOT NULL THEN 1 ELSE 0 END) / COUNT(*), 2) AS accepted_pct FROM posts WHERE PostTypeId = 1",
+    "alt_gold_sql": "SELECT ROUND(100.0 * COUNT(AcceptedAnswerId) / COUNT(*), 2) AS accepted_pct FROM posts WHERE PostTypeId = 1",
+    "difficulty": "challenging",
+    "evidence": "Questions have PostTypeId = 1. Percentage = 100.0 * count of questions with non-null AcceptedAnswerId / total questions."
+  },
+  {
+    "id": "blind_bird_007",
+    "db_id": "debit_card_specializing",
+    "question": "Compute the total gas consumption in 2013 for each customer segment, returning segment and total consumption.",
+    "gold_sql": "SELECT c.Segment, SUM(ym.Consumption) AS total_consumption FROM customers c JOIN yearmonth ym ON c.CustomerID = ym.CustomerID WHERE SUBSTR(ym.Date, 1, 4) = '2013' GROUP BY c.Segment",
+    "alt_gold_sql": "SELECT c.Segment, SUM(ym.Consumption) AS total_consumption FROM customers c JOIN yearmonth ym ON c.CustomerID = ym.CustomerID WHERE ym.Date BETWEEN '201301' AND '201312' GROUP BY c.Segment",
+    "difficulty": "challenging",
+    "evidence": "The year is the first 4 characters of yearmonth.Date (YYYYMM format)."
+  },
+  {
+    "id": "blind_bird_008",
+    "db_id": "debit_card_specializing",
+    "question": "Count the number of gas stations for each country and segment combination, returning country, segment, and station count.",
+    "gold_sql": "SELECT Country, Segment, COUNT(*) AS station_count FROM gasstations GROUP BY Country, Segment",
+    "alt_gold_sql": "SELECT Country, Segment, COUNT(GasStationID) AS station_count FROM gasstations GROUP BY Country, Segment",
+    "difficulty": "simple",
+    "evidence": null
+  },
+  {
+    "id": "blind_bird_009",
+    "db_id": "european_football_2",
+    "question": "Find the total number of matches and total home team goals scored in each country during the '2015/2016' season, showing country name, match count, and total home goals.",
+    "gold_sql": "SELECT c.name AS country_name, COUNT(m.id) AS match_count, SUM(m.home_team_goal) AS total_home_goals FROM Country c JOIN Match m ON c.id = m.country_id WHERE m.season = '2015/2016' GROUP BY c.id, c.name",
+    "alt_gold_sql": "WITH mstats AS (SELECT country_id, COUNT(*) AS match_count, SUM(home_team_goal) AS total_home_goals FROM Match WHERE season = '2015/2016' GROUP BY country_id) SELECT c.name AS country_name, ms.match_count, ms.total_home_goals FROM Country c JOIN mstats ms ON c.id = ms.country_id",
+    "difficulty": "challenging",
+    "evidence": null
+  },
+  {
+    "id": "blind_bird_010",
+    "db_id": "european_football_2",
+    "question": "Find the top 5 teams by total away goals scored during the '2014/2015' season, showing team_api_id, team_long_name, and total away goals, breaking ties by team_api_id ascending.",
+    "gold_sql": "SELECT t.team_api_id, t.team_long_name, SUM(m.away_team_goal) AS total_away_goals FROM Team t JOIN Match m ON t.team_api_id = m.away_team_api_id WHERE m.season = '2014/2015' GROUP BY t.team_api_id, t.team_long_name ORDER BY total_away_goals DESC, t.team_api_id ASC LIMIT 5",
+    "alt_gold_sql": "WITH away_sums AS (SELECT away_team_api_id, SUM(away_team_goal) AS total_away_goals FROM Match WHERE season = '2014/2015' GROUP BY away_team_api_id) SELECT t.team_api_id, t.team_long_name, a.total_away_goals FROM Team t JOIN away_sums a ON t.team_api_id = a.away_team_api_id ORDER BY a.total_away_goals DESC, t.team_api_id ASC LIMIT 5",
+    "difficulty": "extra",
+    "evidence": null
+  },
+  {
+    "id": "blind_bird_011",
+    "db_id": "financial",
+    "question": "Show each loan status along with the average loan amount and total number of loans for that status.",
+    "gold_sql": "SELECT status, AVG(amount) AS avg_amount, COUNT(*) AS loan_count FROM loan GROUP BY status",
+    "alt_gold_sql": "SELECT status, CAST(SUM(amount) AS REAL) / COUNT(*) AS avg_amount, COUNT(loan_id) AS loan_count FROM loan GROUP BY status",
+    "difficulty": "moderate",
+    "evidence": null
+  },
+  {
+    "id": "blind_bird_012",
+    "db_id": "financial",
+    "question": "Find the number of accounts located in each region, showing region name (district.A3) and account count.",
+    "gold_sql": "SELECT d.A3 AS region, COUNT(a.account_id) AS account_count FROM district d JOIN account a ON d.district_id = a.district_id GROUP BY d.A3",
+    "alt_gold_sql": "SELECT d.A3 AS region, COUNT(*) AS account_count FROM account a JOIN district d ON a.district_id = d.district_id GROUP BY d.A3",
+    "difficulty": "challenging",
+    "evidence": "In district, A3 is the region name."
+  },
+  {
+    "id": "blind_bird_013",
+    "db_id": "formula_1",
+    "question": "List the top 5 constructors by total points earned across all race results, showing constructorId, constructor name, and total points, ordered by total points descending and constructorId ascending.",
+    "gold_sql": "SELECT c.constructorId, c.name, SUM(r.points) AS total_points FROM constructors c JOIN results r ON c.constructorId = r.constructorId GROUP BY c.constructorId, c.name ORDER BY total_points DESC, c.constructorId ASC LIMIT 5",
+    "alt_gold_sql": "WITH pts AS (SELECT constructorId, SUM(points) AS total_points FROM results GROUP BY constructorId) SELECT c.constructorId, c.name, p.total_points FROM constructors c JOIN pts p ON c.constructorId = p.constructorId ORDER BY p.total_points DESC, c.constructorId ASC LIMIT 5",
+    "difficulty": "moderate",
+    "evidence": null
+  },
+  {
+    "id": "blind_bird_014",
+    "db_id": "formula_1",
+    "question": "Find drivers who have won at least 20 races (positionOrder = 1), showing driverId, forename, surname, and win count, ordered by win count descending and driverId ascending.",
+    "gold_sql": "SELECT d.driverId, d.forename, d.surname, COUNT(r.resultId) AS win_count FROM drivers d JOIN results r ON d.driverId = r.driverId WHERE r.positionOrder = 1 GROUP BY d.driverId, d.forename, d.surname HAVING COUNT(r.resultId) >= 20 ORDER BY win_count DESC, d.driverId ASC",
+    "alt_gold_sql": "WITH wins AS (SELECT driverId, COUNT(*) AS win_count FROM results WHERE positionOrder = 1 GROUP BY driverId HAVING COUNT(*) >= 20) SELECT d.driverId, d.forename, d.surname, w.win_count FROM drivers d JOIN wins w ON d.driverId = w.driverId ORDER BY w.win_count DESC, d.driverId ASC",
+    "difficulty": "extra",
+    "evidence": "A race win corresponds to positionOrder = 1 in results."
+  },
+  {
+    "id": "blind_bird_015",
+    "db_id": "student_club",
+    "question": "Show each budget category along with total budgeted amount and total spent across all budget records.",
+    "gold_sql": "SELECT category, SUM(amount) AS total_budgeted, SUM(spent) AS total_spent FROM budget GROUP BY category",
+    "alt_gold_sql": "SELECT category, TOTAL(amount) AS total_budgeted, TOTAL(spent) AS total_spent FROM budget GROUP BY category",
+    "difficulty": "moderate",
+    "evidence": null
+  },
+  {
+    "id": "blind_bird_016",
+    "db_id": "student_club",
+    "question": "Find the member ID, first name, last name, and total approved expense cost for members whose approved expenses sum to more than 500.",
+    "gold_sql": "SELECT m.member_id, m.first_name, m.last_name, SUM(e.cost) AS total_cost FROM member m JOIN expense e ON m.member_id = e.link_to_member WHERE e.approved = 'true' GROUP BY m.member_id, m.first_name, m.last_name HAVING SUM(e.cost) > 500",
+    "alt_gold_sql": "WITH app_exp AS (SELECT link_to_member, SUM(cost) AS total_cost FROM expense WHERE approved = 'true' GROUP BY link_to_member HAVING SUM(cost) > 500) SELECT m.member_id, m.first_name, m.last_name, ae.total_cost FROM member m JOIN app_exp ae ON m.member_id = ae.link_to_member",
+    "difficulty": "challenging",
+    "evidence": "Approved expenses have approved = 'true'."
+  },
+  {
+    "id": "blind_bird_017",
+    "db_id": "superhero",
+    "question": "Count the number of superheroes for each alignment label (including alignments with zero heroes), showing alignment and hero count.",
+    "gold_sql": "SELECT a.alignment, COUNT(s.id) AS hero_count FROM alignment a LEFT JOIN superhero s ON a.id = s.alignment_id GROUP BY a.id, a.alignment",
+    "alt_gold_sql": "SELECT a.alignment, (SELECT COUNT(*) FROM superhero s WHERE s.alignment_id = a.id) AS hero_count FROM alignment a",
+    "difficulty": "moderate",
+    "evidence": null
+  },
+  {
+    "id": "blind_bird_018",
+    "db_id": "superhero",
+    "question": "Find the superhero ID, superhero name, and distinct superpower count of heroes who have more than 15 distinct superpowers, ordered by superpower count descending and hero ID ascending.",
+    "gold_sql": "SELECT s.id, s.superhero_name, COUNT(DISTINCT hp.power_id) AS power_count FROM superhero s JOIN hero_power hp ON s.id = hp.hero_id GROUP BY s.id, s.superhero_name HAVING COUNT(DISTINCT hp.power_id) > 15 ORDER BY power_count DESC, s.id ASC",
+    "alt_gold_sql": "WITH pcnt AS (SELECT hero_id, COUNT(DISTINCT power_id) AS power_count FROM hero_power GROUP BY hero_id HAVING COUNT(DISTINCT power_id) > 15) SELECT s.id, s.superhero_name, p.power_count FROM superhero s JOIN pcnt p ON s.id = p.hero_id ORDER BY p.power_count DESC, s.id ASC",
+    "difficulty": "extra",
+    "evidence": null
+  },
+  {
+    "id": "blind_bird_019",
+    "db_id": "thrombosis_prediction",
+    "question": "Show each patient sex and the count of patients in the Patient table.",
+    "gold_sql": "SELECT SEX, COUNT(*) AS patient_count FROM Patient GROUP BY SEX",
+    "alt_gold_sql": "SELECT SEX, COUNT(ID) AS patient_count FROM Patient GROUP BY SEX",
+    "difficulty": "simple",
+    "evidence": null
+  },
+  {
+    "id": "blind_bird_020",
+    "db_id": "toxicology",
+    "question": "For each molecule label ('+' or '-'), calculate the average number of atoms per molecule, showing label and average atoms per molecule.",
+    "gold_sql": "SELECT m.label, CAST(COUNT(a.atom_id) AS REAL) / COUNT(DISTINCT m.molecule_id) AS avg_atoms_per_molecule FROM molecule m LEFT JOIN atom a ON m.molecule_id = a.molecule_id GROUP BY m.label",
+    "alt_gold_sql": "WITH per_mol AS (SELECT m.molecule_id, m.label, COUNT(a.atom_id) AS atom_cnt FROM molecule m LEFT JOIN atom a ON m.molecule_id = a.molecule_id GROUP BY m.molecule_id, m.label) SELECT label, AVG(atom_cnt) AS avg_atoms_per_molecule FROM per_mol GROUP BY label",
+    "difficulty": "challenging",
+    "evidence": "Label '+' indicates carcinogenic and '-' indicates non-carcinogenic."
+  }
+]

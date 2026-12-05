@@ -1,0 +1,182 @@
+[
+  {
+    "id": "blind_spider_001",
+    "db_id": "activity_1",
+    "question": "Show the faculty ID, first name, last name, and rank of all female faculty members.",
+    "gold_sql": "SELECT FacID, Fname, Lname, Rank FROM Faculty WHERE Sex = 'F'",
+    "alt_gold_sql": "SELECT FacID, Fname, Lname, Rank FROM Faculty WHERE Sex LIKE 'F'",
+    "difficulty": "simple",
+    "evidence": null
+  },
+  {
+    "id": "blind_spider_002",
+    "db_id": "aircraft",
+    "question": "For each aircraft, show the aircraft ID, aircraft name, and the number of matches won by that aircraft, including aircraft with zero wins.",
+    "gold_sql": "SELECT a.Aircraft_ID, a.Aircraft, COUNT(m.Winning_Aircraft) AS win_count FROM aircraft a LEFT JOIN match m ON a.Aircraft_ID = m.Winning_Aircraft GROUP BY a.Aircraft_ID, a.Aircraft",
+    "alt_gold_sql": "SELECT a.Aircraft_ID, a.Aircraft, (SELECT COUNT(*) FROM match m WHERE m.Winning_Aircraft = a.Aircraft_ID) AS win_count FROM aircraft a",
+    "difficulty": "moderate",
+    "evidence": null
+  },
+  {
+    "id": "blind_spider_003",
+    "db_id": "allergy_1",
+    "question": "Find the student ID, first name, and last name of students who do not have any recorded allergies.",
+    "gold_sql": "SELECT s.StuID, s.Fname, s.LName FROM Student s WHERE NOT EXISTS (SELECT 1 FROM Has_Allergy h WHERE h.StuID = s.StuID)",
+    "alt_gold_sql": "SELECT s.StuID, s.Fname, s.LName FROM Student s LEFT JOIN Has_Allergy h ON s.StuID = h.StuID WHERE h.Allergy IS NULL",
+    "difficulty": "challenging",
+    "evidence": null
+  },
+  {
+    "id": "blind_spider_004",
+    "db_id": "apartment_rentals",
+    "question": "Count the number of bookings for each booking status code, returning the booking status code and booking count.",
+    "gold_sql": "SELECT booking_status_code, COUNT(*) AS booking_count FROM Apartment_Bookings GROUP BY booking_status_code",
+    "alt_gold_sql": "SELECT booking_status_code, COUNT(apt_booking_id) AS booking_count FROM Apartment_Bookings GROUP BY booking_status_code",
+    "difficulty": "simple",
+    "evidence": null
+  },
+  {
+    "id": "blind_spider_005",
+    "db_id": "architecture",
+    "question": "List each architect's ID, name, and total number of bridges they designed for architects who designed more than two bridges.",
+    "gold_sql": "SELECT a.id, a.name, COUNT(b.id) AS bridge_count FROM architect a JOIN bridge b ON a.id = b.architect_id GROUP BY a.id, a.name HAVING COUNT(b.id) > 2",
+    "alt_gold_sql": "WITH counts AS (SELECT architect_id, COUNT(*) AS bridge_count FROM bridge GROUP BY architect_id HAVING COUNT(*) > 2) SELECT a.id, a.name, c.bridge_count FROM architect a JOIN counts c ON a.id = c.architect_id",
+    "difficulty": "moderate",
+    "evidence": null
+  },
+  {
+    "id": "blind_spider_006",
+    "db_id": "baseball_1",
+    "question": "Find the top 3 years from 2000 onward with the highest total home runs in batting, returning the year and total home runs ordered from highest to lowest total (tie-broken by year ascending).",
+    "gold_sql": "SELECT year, SUM(hr) AS total_hr FROM batting WHERE year >= 2000 GROUP BY year ORDER BY total_hr DESC, year ASC LIMIT 3",
+    "alt_gold_sql": "WITH yr_hr AS (SELECT year, SUM(hr) AS total_hr FROM batting WHERE year >= 2000 GROUP BY year) SELECT year, total_hr FROM yr_hr ORDER BY total_hr DESC, year ASC LIMIT 3",
+    "difficulty": "challenging",
+    "evidence": null
+  },
+  {
+    "id": "blind_spider_007",
+    "db_id": "bike_1",
+    "question": "Calculate the average trip duration and total number of trips for each subscription type, showing subscription type, average duration, and trip count.",
+    "gold_sql": "SELECT subscription_type, AVG(duration) AS avg_duration, COUNT(*) AS trip_count FROM trip GROUP BY subscription_type",
+    "alt_gold_sql": "SELECT subscription_type, CAST(SUM(duration) AS REAL) / COUNT(*) AS avg_duration, COUNT(id) AS trip_count FROM trip GROUP BY subscription_type",
+    "difficulty": "moderate",
+    "evidence": null
+  },
+  {
+    "id": "blind_spider_008",
+    "db_id": "book_2",
+    "question": "Show the book ID, title, and issues for all books with more than 5 issues.",
+    "gold_sql": "SELECT Book_ID, Title, Issues FROM book WHERE Issues > 5",
+    "alt_gold_sql": "SELECT Book_ID, Title, Issues FROM book WHERE NOT (Issues <= 5) AND Issues IS NOT NULL",
+    "difficulty": "simple",
+    "evidence": null
+  },
+  {
+    "id": "blind_spider_009",
+    "db_id": "candidate_poll",
+    "question": "Show each person's ID, name, and average support rate across polls for people whose average support rate is at least 0.25.",
+    "gold_sql": "SELECT p.People_ID, p.Name, AVG(c.Support_rate) AS avg_support_rate FROM people p JOIN candidate c ON p.People_ID = c.People_ID GROUP BY p.People_ID, p.Name HAVING AVG(c.Support_rate) >= 0.25",
+    "alt_gold_sql": "WITH avg_sup AS (SELECT People_ID, AVG(Support_rate) AS avg_support_rate FROM candidate GROUP BY People_ID HAVING AVG(Support_rate) >= 0.25) SELECT p.People_ID, p.Name, a.avg_support_rate FROM people p JOIN avg_sup a ON p.People_ID = a.People_ID",
+    "difficulty": "moderate",
+    "evidence": null
+  },
+  {
+    "id": "blind_spider_010",
+    "db_id": "cinema",
+    "question": "Find the cinema ID and name of cinemas that have no scheduled screenings.",
+    "gold_sql": "SELECT c.Cinema_ID, c.Name FROM cinema c WHERE NOT EXISTS (SELECT 1 FROM schedule s WHERE s.Cinema_ID = c.Cinema_ID)",
+    "alt_gold_sql": "SELECT c.Cinema_ID, c.Name FROM cinema c LEFT JOIN schedule s ON c.Cinema_ID = s.Cinema_ID WHERE s.Cinema_ID IS NULL",
+    "difficulty": "challenging",
+    "evidence": null
+  },
+  {
+    "id": "blind_spider_011",
+    "db_id": "college_2",
+    "question": "For each department, find the instructor(s) earning the highest salary in that department, showing department name, instructor ID, instructor name, and salary.",
+    "gold_sql": "SELECT d.dept_name, i.ID, i.name, i.salary FROM instructor i JOIN department d ON i.dept_name = d.dept_name WHERE i.salary = (SELECT MAX(i2.salary) FROM instructor i2 WHERE i2.dept_name = i.dept_name)",
+    "alt_gold_sql": "WITH ranked AS (SELECT d.dept_name, i.ID, i.name, i.salary, DENSE_RANK() OVER (PARTITION BY d.dept_name ORDER BY i.salary DESC) AS rk FROM instructor i JOIN department d ON i.dept_name = d.dept_name) SELECT dept_name, ID, name, salary FROM ranked WHERE rk = 1",
+    "difficulty": "extra",
+    "evidence": null
+  },
+  {
+    "id": "blind_spider_012",
+    "db_id": "company_1",
+    "question": "For each department, show the department number, department name, and total hours worked across all projects managed by that department.",
+    "gold_sql": "SELECT d.Dnumber, d.Dname, SUM(w.Hours) AS total_hours FROM department d JOIN project p ON d.Dnumber = p.Dnum JOIN works_on w ON p.Pnumber = w.Pno GROUP BY d.Dnumber, d.Dname",
+    "alt_gold_sql": "WITH dept_proj AS (SELECT p.Dnum, SUM(w.Hours) AS total_hours FROM project p JOIN works_on w ON p.Pnumber = w.Pno GROUP BY p.Dnum) SELECT d.Dnumber, d.Dname, dp.total_hours FROM department d JOIN dept_proj dp ON d.Dnumber = dp.Dnum",
+    "difficulty": "moderate",
+    "evidence": null
+  },
+  {
+    "id": "blind_spider_013",
+    "db_id": "customer_complaints",
+    "question": "Show each product category code and the number of complaints raised for products in that category.",
+    "gold_sql": "SELECT p.product_category_code, COUNT(c.complaint_id) AS complaint_count FROM Products p LEFT JOIN Complaints c ON p.product_id = c.product_id GROUP BY p.product_category_code",
+    "alt_gold_sql": "SELECT p.product_category_code, COALESCE(SUM(CASE WHEN c.complaint_id IS NOT NULL THEN 1 ELSE 0 END), 0) AS complaint_count FROM Products p LEFT JOIN Complaints c ON p.product_id = c.product_id GROUP BY p.product_category_code",
+    "difficulty": "moderate",
+    "evidence": null
+  },
+  {
+    "id": "blind_spider_014",
+    "db_id": "department_store",
+    "question": "Find the customer ID, customer name, and total number of orders for customers who placed at least two orders.",
+    "gold_sql": "SELECT c.customer_id, c.customer_name, COUNT(o.order_id) AS order_count FROM Customers c JOIN Customer_Orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.customer_name HAVING COUNT(o.order_id) >= 2",
+    "alt_gold_sql": "WITH ord_counts AS (SELECT customer_id, COUNT(*) AS order_count FROM Customer_Orders GROUP BY customer_id HAVING COUNT(*) >= 2) SELECT c.customer_id, c.customer_name, oc.order_count FROM Customers c JOIN ord_counts oc ON c.customer_id = oc.customer_id",
+    "difficulty": "challenging",
+    "evidence": null
+  },
+  {
+    "id": "blind_spider_015",
+    "db_id": "e_learning",
+    "question": "Show each subject's ID, subject name, and the number of courses offered in that subject.",
+    "gold_sql": "SELECT s.subject_id, s.subject_name, COUNT(c.course_id) AS course_count FROM Subjects s LEFT JOIN Courses c ON s.subject_id = c.subject_id GROUP BY s.subject_id, s.subject_name",
+    "alt_gold_sql": "SELECT s.subject_id, s.subject_name, (SELECT COUNT(*) FROM Courses c WHERE c.subject_id = s.subject_id) AS course_count FROM Subjects s",
+    "difficulty": "moderate",
+    "evidence": null
+  },
+  {
+    "id": "blind_spider_016",
+    "db_id": "film_rank",
+    "question": "List the film ID, title, and gross in dollars for films produced by the studio 'Universal', ordered by gross descending and film ID ascending.",
+    "gold_sql": "SELECT Film_ID, Title, Gross_in_dollar FROM film WHERE Studio = 'Universal' ORDER BY Gross_in_dollar DESC, Film_ID ASC",
+    "alt_gold_sql": "SELECT Film_ID, Title, Gross_in_dollar FROM film WHERE Studio IN ('Universal') ORDER BY Gross_in_dollar DESC, Film_ID ASC",
+    "difficulty": "simple",
+    "evidence": null
+  },
+  {
+    "id": "blind_spider_017",
+    "db_id": "flight_1",
+    "question": "Find the employee ID, name, and salary of employees certified on at least 3 distinct aircraft, ordered by salary descending and employee ID ascending.",
+    "gold_sql": "SELECT e.eid, e.name, e.salary FROM employee e JOIN certificate c ON e.eid = c.eid GROUP BY e.eid, e.name, e.salary HAVING COUNT(DISTINCT c.aid) >= 3 ORDER BY e.salary DESC, e.eid ASC",
+    "alt_gold_sql": "WITH cert_counts AS (SELECT eid, COUNT(DISTINCT aid) AS cnt FROM certificate GROUP BY eid HAVING COUNT(DISTINCT aid) >= 3) SELECT e.eid, e.name, e.salary FROM employee e JOIN cert_counts cc ON e.eid = cc.eid ORDER BY e.salary DESC, e.eid ASC",
+    "difficulty": "challenging",
+    "evidence": null
+  },
+  {
+    "id": "blind_spider_018",
+    "db_id": "hospital_1",
+    "question": "Show each department's ID, department name, and number of physicians with a primary affiliation (PrimaryAffiliation = 1) in that department.",
+    "gold_sql": "SELECT d.DepartmentID, d.Name, COUNT(a.Physician) AS primary_physician_count FROM Department d LEFT JOIN Affiliated_With a ON d.DepartmentID = a.Department AND a.PrimaryAffiliation = 1 GROUP BY d.DepartmentID, d.Name",
+    "alt_gold_sql": "SELECT d.DepartmentID, d.Name, SUM(CASE WHEN a.PrimaryAffiliation = 1 THEN 1 ELSE 0 END) AS primary_physician_count FROM Department d LEFT JOIN Affiliated_With a ON d.DepartmentID = a.Department GROUP BY d.DepartmentID, d.Name",
+    "difficulty": "challenging",
+    "evidence": null
+  },
+  {
+    "id": "blind_spider_019",
+    "db_id": "inn_1",
+    "question": "Find the top 3 rooms by total number of reservations, showing room ID, room name, bed type, and reservation count, ordered by reservation count descending and room ID ascending.",
+    "gold_sql": "SELECT r.RoomId, r.roomName, r.bedType, COUNT(res.Code) AS reservation_count FROM Rooms r JOIN Reservations res ON r.RoomId = res.Room GROUP BY r.RoomId, r.roomName, r.bedType ORDER BY reservation_count DESC, r.RoomId ASC LIMIT 3",
+    "alt_gold_sql": "WITH rc AS (SELECT Room, COUNT(*) AS reservation_count FROM Reservations GROUP BY Room) SELECT r.RoomId, r.roomName, r.bedType, rc.reservation_count FROM Rooms r JOIN rc ON r.RoomId = rc.Room ORDER BY rc.reservation_count DESC, r.RoomId ASC LIMIT 3",
+    "difficulty": "extra",
+    "evidence": null
+  },
+  {
+    "id": "blind_spider_020",
+    "db_id": "school_finance",
+    "question": "Show every school's ID, school name, and total endowment amount (0 if none), ordered by total endowment descending and school ID ascending.",
+    "gold_sql": "SELECT s.School_id, s.School_name, COALESCE(SUM(e.amount), 0) AS total_endowment FROM School s LEFT JOIN endowment e ON s.School_id = e.School_id GROUP BY s.School_id, s.School_name ORDER BY total_endowment DESC, s.School_id ASC",
+    "alt_gold_sql": "SELECT s.School_id, s.School_name, COALESCE((SELECT SUM(e.amount) FROM endowment e WHERE e.School_id = s.School_id), 0) AS total_endowment FROM School s ORDER BY total_endowment DESC, s.School_id ASC",
+    "difficulty": "extra",
+    "evidence": null
+  }
+]

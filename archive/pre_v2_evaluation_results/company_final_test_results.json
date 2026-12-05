@@ -1,0 +1,592 @@
+{
+    "benchmark": "company_final_test",
+    "provider": "deepseek",
+    "total_questions": 30,
+    "evaluated_questions": 30,
+    "correct": 13,
+    "incorrect": 17,
+    "reference_errors": 0,
+    "setup_errors": 0,
+    "execution_accuracy": 43.33,
+    "dataset_metrics": {
+        "company_final_test": {
+            "total": 30,
+            "evaluated": 30,
+            "correct": 13,
+            "incorrect": 17,
+            "accuracy": 43.33
+        }
+    },
+    "primary_failure_counts": {
+        "column_selection_error": 9,
+        "join_error": 3,
+        "table_selection_error": 3,
+        "grouping_error": 2
+    },
+    "all_failure_counts": {
+        "column_selection_error": 17,
+        "join_error": 6,
+        "ordering_error": 6,
+        "table_selection_error": 3,
+        "filtering_error": 2,
+        "grouping_error": 5,
+        "aggregation_error": 3,
+        "distinct_error": 1
+    },
+    "results": [
+        {
+            "id": "company_031",
+            "question": "Show each order with the customer's first name, last name, order date, and total amount.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT c.first_name, c.last_name, o.order_date, o.total_amount\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id;",
+            "gold_sql": "SELECT o.order_id, c.first_name, c.last_name, o.order_date, o.total_amount FROM orders o JOIN customers c ON o.customer_id = c.customer_id",
+            "correct": false,
+            "status": "incorrect",
+            "failure_analysis": {
+                "primary_category": "column_selection_error",
+                "secondary_categories": [],
+                "diagnostics": [
+                    "SELECT expressions differ."
+                ]
+            },
+            "error": null
+        },
+        {
+            "id": "company_032",
+            "question": "Find employees whose salary is greater than 50000.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT e.first_name, e.last_name\nFROM employees e\nJOIN salaries s ON e.employee_id = s.employee_id\nWHERE s.amount > 50000;",
+            "gold_sql": "SELECT e.employee_id, e.first_name, e.last_name, s.amount FROM employees e JOIN salaries s ON e.employee_id = s.employee_id WHERE s.amount > 50000",
+            "correct": false,
+            "status": "incorrect",
+            "failure_analysis": {
+                "primary_category": "column_selection_error",
+                "secondary_categories": [],
+                "diagnostics": [
+                    "SELECT expressions differ."
+                ]
+            },
+            "error": null
+        },
+        {
+            "id": "company_033",
+            "question": "Calculate the total number of employees in each job title.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT job_title, COUNT(*) AS total_employees\nFROM employees\nGROUP BY job_title;",
+            "gold_sql": "SELECT job_title, COUNT(*) AS employee_count FROM employees GROUP BY job_title",
+            "correct": true,
+            "status": "passed",
+            "failure_analysis": null,
+            "error": null
+        },
+        {
+            "id": "company_034",
+            "question": "Find the department with the largest number of employees.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT d.department_name\nFROM departments d\nJOIN employees e ON e.department_id = d.department_id\nGROUP BY d.department_id, d.department_name\nORDER BY COUNT(e.employee_id) DESC\nLIMIT 1;",
+            "gold_sql": "SELECT d.department_name, COUNT(e.employee_id) AS employee_count FROM departments d JOIN employees e ON d.department_id = e.department_id GROUP BY d.department_id, d.department_name ORDER BY employee_count DESC LIMIT 1",
+            "correct": false,
+            "status": "incorrect",
+            "failure_analysis": {
+                "primary_category": "join_error",
+                "secondary_categories": [
+                    "column_selection_error",
+                    "ordering_error"
+                ],
+                "diagnostics": [
+                    "Join tables, types, or conditions differ.",
+                    "SELECT expressions differ.",
+                    "ORDER BY expressions differ."
+                ]
+            },
+            "error": null
+        },
+        {
+            "id": "company_035",
+            "question": "Show the average salary for employees hired after January 1, 2023.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT AVG(s.amount) FROM employees e JOIN salaries s ON e.employee_id = s.employee_id WHERE e.hire_date > '2023-01-01';",
+            "gold_sql": "SELECT AVG(s.amount) AS average_salary FROM employees e JOIN salaries s ON e.employee_id = s.employee_id WHERE e.hire_date > '2023-01-01'",
+            "correct": true,
+            "status": "passed",
+            "failure_analysis": null,
+            "error": null
+        },
+        {
+            "id": "company_036",
+            "question": "Find customers whose total order value is greater than 10000.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT c.customer_id, c.first_name, c.last_name\nFROM customers c\nJOIN orders o ON c.customer_id = o.customer_id\nGROUP BY c.customer_id, c.first_name, c.last_name\nHAVING SUM(o.total_amount) > 10000;",
+            "gold_sql": "SELECT c.customer_id, c.first_name, c.last_name, SUM(o.total_amount) AS total_order_value FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.first_name, c.last_name HAVING SUM(o.total_amount) > 10000",
+            "correct": false,
+            "status": "incorrect",
+            "failure_analysis": {
+                "primary_category": "column_selection_error",
+                "secondary_categories": [],
+                "diagnostics": [
+                    "SELECT expressions differ."
+                ]
+            },
+            "error": null
+        },
+        {
+            "id": "company_037",
+            "question": "Show the number of transactions for each transaction status.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT status, COUNT(*) AS transaction_count\nFROM transactions\nGROUP BY status;",
+            "gold_sql": "SELECT status, COUNT(*) AS transaction_count FROM transactions GROUP BY status",
+            "correct": true,
+            "status": "passed",
+            "failure_analysis": null,
+            "error": null
+        },
+        {
+            "id": "company_038",
+            "question": "Find transactions with an amount greater than the average transaction amount.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT * FROM transactions WHERE amount > (SELECT AVG(amount) FROM transactions);",
+            "gold_sql": "SELECT transaction_id, order_id, amount FROM transactions WHERE amount > (SELECT AVG(amount) FROM transactions)",
+            "correct": false,
+            "status": "incorrect",
+            "failure_analysis": {
+                "primary_category": "column_selection_error",
+                "secondary_categories": [],
+                "diagnostics": [
+                    "SELECT expressions differ."
+                ]
+            },
+            "error": null
+        },
+        {
+            "id": "company_039",
+            "question": "Calculate the total order value for customers in each city.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT c.city, SUM(o.total_amount) AS total_order_value\nFROM customers c\nJOIN orders o ON c.customer_id = o.customer_id\nGROUP BY c.city;",
+            "gold_sql": "SELECT c.city, SUM(o.total_amount) AS total_order_value FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.city",
+            "correct": true,
+            "status": "passed",
+            "failure_analysis": null,
+            "error": null
+        },
+        {
+            "id": "company_040",
+            "question": "Show employees who earn the highest salary in their department.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT e.employee_id, e.first_name, e.last_name, e.department_id, s.amount\nFROM employees e\nJOIN salaries s ON e.employee_id = s.employee_id\nWHERE s.amount = (\n  SELECT MAX(s2.amount)\n  FROM salaries s2\n  JOIN employees e2 ON s2.employee_id = e2.employee_id\n  WHERE e2.department_id = e.department_id\n);",
+            "gold_sql": "SELECT e.employee_id, e.first_name, e.last_name, d.department_name, s.amount FROM employees e JOIN departments d ON e.department_id = d.department_id JOIN salaries s ON e.employee_id = s.employee_id WHERE s.amount = (SELECT MAX(s2.amount) FROM employees e2 JOIN salaries s2 ON e2.employee_id = s2.employee_id WHERE e2.department_id = e.department_id)",
+            "correct": false,
+            "status": "incorrect",
+            "failure_analysis": {
+                "primary_category": "table_selection_error",
+                "secondary_categories": [
+                    "join_error",
+                    "filtering_error",
+                    "column_selection_error"
+                ],
+                "diagnostics": [
+                    "Referenced tables differ.",
+                    "Join tables, types, or conditions differ.",
+                    "WHERE conditions differ.",
+                    "SELECT expressions differ."
+                ]
+            },
+            "error": null
+        },
+        {
+            "id": "company_041",
+            "question": "Calculate the number of orders placed in each month.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT EXTRACT(YEAR FROM order_date) AS year, EXTRACT(MONTH FROM order_date) AS month, COUNT(*) AS order_count\nFROM orders\nGROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(MONTH FROM order_date)\nORDER BY year, month;",
+            "gold_sql": "SELECT DATE_TRUNC('month', order_date) AS order_month, COUNT(*) AS order_count FROM orders GROUP BY DATE_TRUNC('month', order_date) ORDER BY order_month",
+            "correct": false,
+            "status": "incorrect",
+            "failure_analysis": {
+                "primary_category": "grouping_error",
+                "secondary_categories": [
+                    "column_selection_error",
+                    "ordering_error"
+                ],
+                "diagnostics": [
+                    "GROUP BY or HAVING expressions differ.",
+                    "SELECT expressions differ.",
+                    "ORDER BY expressions differ."
+                ]
+            },
+            "error": null
+        },
+        {
+            "id": "company_042",
+            "question": "Calculate the total transaction amount for each month.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT DATE_TRUNC('month', transaction_date) AS month, SUM(amount) AS total_transaction_amount\nFROM transactions\nGROUP BY DATE_TRUNC('month', transaction_date)\nORDER BY month;",
+            "gold_sql": "SELECT DATE_TRUNC('month', transaction_date) AS transaction_month, SUM(amount) AS total_amount FROM transactions GROUP BY DATE_TRUNC('month', transaction_date) ORDER BY transaction_month",
+            "correct": true,
+            "status": "passed",
+            "failure_analysis": null,
+            "error": null
+        },
+        {
+            "id": "company_043",
+            "question": "Find the earliest order date for each customer.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT customer_id, MIN(order_date) AS earliest_order_date\nFROM orders\nGROUP BY customer_id;",
+            "gold_sql": "SELECT customer_id, MIN(order_date) AS first_order_date FROM orders GROUP BY customer_id",
+            "correct": true,
+            "status": "passed",
+            "failure_analysis": null,
+            "error": null
+        },
+        {
+            "id": "company_044",
+            "question": "Find customers who have placed at least five orders.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT c.customer_id, c.first_name, c.last_name\nFROM customers c\nJOIN orders o ON c.customer_id = o.customer_id\nGROUP BY c.customer_id, c.first_name, c.last_name\nHAVING COUNT(o.order_id) >= 5;",
+            "gold_sql": "SELECT customer_id, COUNT(*) AS order_count FROM orders GROUP BY customer_id HAVING COUNT(*) >= 5",
+            "correct": false,
+            "status": "incorrect",
+            "failure_analysis": {
+                "primary_category": "table_selection_error",
+                "secondary_categories": [
+                    "join_error",
+                    "aggregation_error",
+                    "grouping_error",
+                    "column_selection_error"
+                ],
+                "diagnostics": [
+                    "Referenced tables differ.",
+                    "Join tables, types, or conditions differ.",
+                    "Aggregate expressions differ.",
+                    "GROUP BY or HAVING expressions differ.",
+                    "SELECT expressions differ."
+                ]
+            },
+            "error": null
+        },
+        {
+            "id": "company_045",
+            "question": "Show the total salary expense for each department.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT d.department_name, SUM(s.amount) AS total_salary_expense\nFROM departments d\nJOIN employees e ON d.department_id = e.department_id\nJOIN salaries s ON e.employee_id = s.employee_id\nGROUP BY d.department_name;",
+            "gold_sql": "SELECT d.department_name, SUM(s.amount) AS salary_expense FROM departments d JOIN employees e ON d.department_id = e.department_id JOIN salaries s ON e.employee_id = s.employee_id GROUP BY d.department_id, d.department_name",
+            "correct": true,
+            "status": "passed",
+            "failure_analysis": null,
+            "error": null
+        },
+        {
+            "id": "company_046",
+            "question": "Find customers who have made at least one transaction greater than 1000.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT DISTINCT c.*\nFROM customers c\nJOIN orders o ON c.customer_id = o.customer_id\nJOIN transactions t ON o.order_id = t.order_id\nWHERE t.amount > 1000;",
+            "gold_sql": "SELECT DISTINCT c.customer_id, c.first_name, c.last_name FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN transactions t ON o.order_id = t.order_id WHERE t.amount > 1000",
+            "correct": false,
+            "status": "incorrect",
+            "failure_analysis": {
+                "primary_category": "column_selection_error",
+                "secondary_categories": [],
+                "diagnostics": [
+                    "SELECT expressions differ."
+                ]
+            },
+            "error": null
+        },
+        {
+            "id": "company_047",
+            "question": "Calculate the average transaction amount for each payment method.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT payment_method, AVG(amount) AS average_transaction_amount\nFROM transactions\nGROUP BY payment_method;",
+            "gold_sql": "SELECT payment_method, AVG(amount) AS average_transaction_amount FROM transactions GROUP BY payment_method",
+            "correct": true,
+            "status": "passed",
+            "failure_analysis": null,
+            "error": null
+        },
+        {
+            "id": "company_048",
+            "question": "Find departments that have more than ten employees.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT d.department_id, d.department_name\nFROM departments d\nJOIN employees e ON e.department_id = d.department_id\nGROUP BY d.department_id, d.department_name\nHAVING COUNT(e.employee_id) > 10;",
+            "gold_sql": "SELECT d.department_name, COUNT(e.employee_id) AS employee_count FROM departments d JOIN employees e ON d.department_id = e.department_id GROUP BY d.department_id, d.department_name HAVING COUNT(e.employee_id) > 10",
+            "correct": false,
+            "status": "incorrect",
+            "failure_analysis": {
+                "primary_category": "join_error",
+                "secondary_categories": [
+                    "column_selection_error"
+                ],
+                "diagnostics": [
+                    "Join tables, types, or conditions differ.",
+                    "SELECT expressions differ."
+                ]
+            },
+            "error": null
+        },
+        {
+            "id": "company_049",
+            "question": "Show all salary records effective after January 1, 2025.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT * FROM salaries WHERE effective_date > '2025-01-01';",
+            "gold_sql": "SELECT * FROM salaries WHERE effective_date > '2025-01-01'",
+            "correct": true,
+            "status": "passed",
+            "failure_analysis": null,
+            "error": null
+        },
+        {
+            "id": "company_050",
+            "question": "Find the customer who has placed the most orders.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT c.customer_id, c.first_name, c.last_name\nFROM customers c\nJOIN orders o ON c.customer_id = o.customer_id\nGROUP BY c.customer_id, c.first_name, c.last_name\nORDER BY COUNT(o.order_id) DESC\nLIMIT 1;",
+            "gold_sql": "SELECT c.customer_id, c.first_name, c.last_name, COUNT(o.order_id) AS order_count FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.first_name, c.last_name ORDER BY order_count DESC LIMIT 1",
+            "correct": false,
+            "status": "incorrect",
+            "failure_analysis": {
+                "primary_category": "column_selection_error",
+                "secondary_categories": [
+                    "ordering_error"
+                ],
+                "diagnostics": [
+                    "SELECT expressions differ.",
+                    "ORDER BY expressions differ."
+                ]
+            },
+            "error": null
+        },
+        {
+            "id": "company_051",
+            "question": "Calculate the total transaction amount for each customer.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT c.customer_id, c.first_name, c.last_name, SUM(t.amount) AS total_transaction_amount\nFROM customers c\nJOIN orders o ON c.customer_id = o.customer_id\nJOIN transactions t ON o.order_id = t.order_id\nGROUP BY c.customer_id, c.first_name, c.last_name;",
+            "gold_sql": "SELECT c.customer_id, c.first_name, c.last_name, SUM(t.amount) AS total_transaction_amount FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN transactions t ON o.order_id = t.order_id GROUP BY c.customer_id, c.first_name, c.last_name",
+            "correct": true,
+            "status": "passed",
+            "failure_analysis": null,
+            "error": null
+        },
+        {
+            "id": "company_052",
+            "question": "Find orders whose total amount is higher than the average order amount.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT * FROM orders WHERE total_amount > (SELECT AVG(total_amount) FROM orders);",
+            "gold_sql": "SELECT order_id, customer_id, total_amount FROM orders WHERE total_amount > (SELECT AVG(total_amount) FROM orders)",
+            "correct": false,
+            "status": "incorrect",
+            "failure_analysis": {
+                "primary_category": "column_selection_error",
+                "secondary_categories": [],
+                "diagnostics": [
+                    "SELECT expressions differ."
+                ]
+            },
+            "error": null
+        },
+        {
+            "id": "company_053",
+            "question": "Show the number of employees hired in each year.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT EXTRACT(YEAR FROM hire_date) AS year, COUNT(*) AS employee_count\nFROM employees\nGROUP BY EXTRACT(YEAR FROM hire_date)\nORDER BY year;",
+            "gold_sql": "SELECT EXTRACT(YEAR FROM hire_date) AS hire_year, COUNT(*) AS employee_count FROM employees GROUP BY EXTRACT(YEAR FROM hire_date) ORDER BY hire_year",
+            "correct": true,
+            "status": "passed",
+            "failure_analysis": null,
+            "error": null
+        },
+        {
+            "id": "company_054",
+            "question": "Find customers who have never made a completed transaction.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT c.customer_id, c.first_name, c.last_name\nFROM customers c\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM orders o\n    JOIN transactions t ON t.order_id = o.order_id\n    WHERE o.customer_id = c.customer_id\n      AND t.status = 'completed'\n);",
+            "gold_sql": "SELECT c.customer_id, c.first_name, c.last_name FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o JOIN transactions t ON o.order_id = t.order_id WHERE o.customer_id = c.customer_id AND t.status = 'completed')",
+            "correct": true,
+            "status": "passed",
+            "failure_analysis": null,
+            "error": null
+        },
+        {
+            "id": "company_055",
+            "question": "Calculate the total number of orders and total revenue for each customer country.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT c.country, COUNT(o.order_id) AS total_orders, SUM(o.total_amount) AS total_revenue\nFROM customers c\nJOIN orders o ON c.customer_id = o.customer_id\nGROUP BY c.country;",
+            "gold_sql": "SELECT c.country, COUNT(o.order_id) AS order_count, SUM(o.total_amount) AS total_revenue FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.country",
+            "correct": true,
+            "status": "passed",
+            "failure_analysis": null,
+            "error": null
+        },
+        {
+            "id": "company_056",
+            "question": "Find employees who earn more than the average salary in their own department.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "WITH latest_salaries AS (\n  SELECT s.employee_id, s.amount\n  FROM salaries s\n  JOIN (\n    SELECT employee_id, MAX(effective_date) AS max_date\n    FROM salaries\n    GROUP BY employee_id\n  ) m ON s.employee_id = m.employee_id AND s.effective_date = m.max_date\n)\nSELECT e.first_name, e.last_name\nFROM employees e\nJOIN latest_salaries ls ON e.employee_id = ls.employee_id\nJOIN (\n  SELECT e2.department_id, AVG(ls2.amount) AS avg_salary\n  FROM employees e2\n  JOIN latest_salaries ls2 ON e2.employee_id = ls2.employee_id\n  GROUP BY e2.department_id\n) d ON e.department_id = d.department_id\nWHERE ls.amount > d.avg_salary;",
+            "gold_sql": "SELECT e.employee_id, e.first_name, e.last_name, s.amount FROM employees e JOIN salaries s ON e.employee_id = s.employee_id WHERE s.amount > (SELECT AVG(s2.amount) FROM employees e2 JOIN salaries s2 ON e2.employee_id = s2.employee_id WHERE e2.department_id = e.department_id)",
+            "correct": false,
+            "status": "incorrect",
+            "failure_analysis": {
+                "primary_category": "table_selection_error",
+                "secondary_categories": [
+                    "join_error",
+                    "filtering_error",
+                    "aggregation_error",
+                    "grouping_error",
+                    "column_selection_error"
+                ],
+                "diagnostics": [
+                    "Referenced tables differ.",
+                    "Join tables, types, or conditions differ.",
+                    "WHERE conditions differ.",
+                    "Aggregate expressions differ.",
+                    "GROUP BY or HAVING expressions differ.",
+                    "SELECT expressions differ."
+                ]
+            },
+            "error": null
+        },
+        {
+            "id": "company_057",
+            "question": "Show the latest salary record for every employee.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT s.*\nFROM salaries s\nJOIN (\n    SELECT employee_id, MAX(effective_date) AS max_effective_date\n    FROM salaries\n    GROUP BY employee_id\n) latest\n  ON s.employee_id = latest.employee_id\n AND s.effective_date = latest.max_effective_date;",
+            "gold_sql": "SELECT DISTINCT ON (employee_id) employee_id, amount, effective_date FROM salaries ORDER BY employee_id, effective_date DESC, salary_id DESC",
+            "correct": false,
+            "status": "incorrect",
+            "failure_analysis": {
+                "primary_category": "join_error",
+                "secondary_categories": [
+                    "aggregation_error",
+                    "grouping_error",
+                    "column_selection_error",
+                    "ordering_error",
+                    "distinct_error"
+                ],
+                "diagnostics": [
+                    "Join tables, types, or conditions differ.",
+                    "Aggregate expressions differ.",
+                    "GROUP BY or HAVING expressions differ.",
+                    "SELECT expressions differ.",
+                    "ORDER BY expressions differ.",
+                    "DISTINCT behavior differs."
+                ]
+            },
+            "error": null
+        },
+        {
+            "id": "company_058",
+            "question": "Calculate the number of orders for each order status in each month.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT TO_CHAR(order_date, 'YYYY-MM') AS month, status, COUNT(*) AS order_count\nFROM orders\nGROUP BY TO_CHAR(order_date, 'YYYY-MM'), status\nORDER BY month, status;",
+            "gold_sql": "SELECT DATE_TRUNC('month', order_date) AS order_month, status, COUNT(*) AS order_count FROM orders GROUP BY DATE_TRUNC('month', order_date), status ORDER BY order_month, status",
+            "correct": false,
+            "status": "incorrect",
+            "failure_analysis": {
+                "primary_category": "grouping_error",
+                "secondary_categories": [
+                    "column_selection_error",
+                    "ordering_error"
+                ],
+                "diagnostics": [
+                    "GROUP BY or HAVING expressions differ.",
+                    "SELECT expressions differ.",
+                    "ORDER BY expressions differ."
+                ]
+            },
+            "error": null
+        },
+        {
+            "id": "company_059",
+            "question": "Find customers whose total transaction amount is greater than 5000.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT c.customer_id, c.first_name, c.last_name\nFROM customers c\nJOIN orders o ON c.customer_id = o.customer_id\nJOIN transactions t ON o.order_id = t.order_id\nGROUP BY c.customer_id, c.first_name, c.last_name\nHAVING SUM(t.amount) > 5000;",
+            "gold_sql": "SELECT c.customer_id, c.first_name, c.last_name, SUM(t.amount) AS total_transaction_amount FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN transactions t ON o.order_id = t.order_id GROUP BY c.customer_id, c.first_name, c.last_name HAVING SUM(t.amount) > 5000",
+            "correct": false,
+            "status": "incorrect",
+            "failure_analysis": {
+                "primary_category": "column_selection_error",
+                "secondary_categories": [],
+                "diagnostics": [
+                    "SELECT expressions differ."
+                ]
+            },
+            "error": null
+        },
+        {
+            "id": "company_060",
+            "question": "Find the department with the highest average employee salary.",
+            "source": "company_final_test",
+            "provider": "deepseek",
+            "dialect": "postgres",
+            "generated_sql": "SELECT d.department_name\nFROM departments d\nJOIN employees e ON d.department_id = e.department_id\nJOIN salaries s ON e.employee_id = s.employee_id\nGROUP BY d.department_id, d.department_name\nORDER BY AVG(s.amount) DESC\nLIMIT 1;",
+            "gold_sql": "SELECT d.department_name, AVG(s.amount) AS average_salary FROM departments d JOIN employees e ON d.department_id = e.department_id JOIN salaries s ON e.employee_id = s.employee_id GROUP BY d.department_id, d.department_name ORDER BY average_salary DESC LIMIT 1",
+            "correct": false,
+            "status": "incorrect",
+            "failure_analysis": {
+                "primary_category": "column_selection_error",
+                "secondary_categories": [
+                    "ordering_error"
+                ],
+                "diagnostics": [
+                    "SELECT expressions differ.",
+                    "ORDER BY expressions differ."
+                ]
+            },
+            "error": null
+        }
+    ]
+}

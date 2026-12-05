@@ -1,0 +1,1645 @@
+{
+  "log_hard_001": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "shipment_id"
+    ],
+    "alternate_keys": [
+      [
+        "tracking_number"
+      ]
+    ],
+    "required_columns": [
+      "shipment_id",
+      "tracking_number",
+      "company_name",
+      "origin_warehouse_code",
+      "employee_code",
+      "driver_home_warehouse_code",
+      "plate_number"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "multi_join",
+      "self_join",
+      "operational_anomaly"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Complex multi-table JOINs",
+      "reasoning": "Joins shipments with customers, origin warehouse, drivers, driver home warehouse (second warehouses alias), and vehicles to surface cross-warehouse and non-primary-vehicle dispatch anomalies.",
+      "tables_used": [
+        "customers",
+        "drivers",
+        "shipments",
+        "vehicles",
+        "warehouses"
+      ],
+      "complexity_features": "6-table join (2x warehouses self-join), cross-entity mismatch filter",
+      "validated_row_count": 17
+    }
+  },
+  "log_hard_002": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "return_id"
+    ],
+    "alternate_keys": [
+      [
+        "rma_number"
+      ]
+    ],
+    "required_columns": [
+      "return_id",
+      "rma_number",
+      "company_name",
+      "tracking_number",
+      "sku",
+      "supplier_name",
+      "return_qty",
+      "refund_amount"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "multi_join",
+      "returns",
+      "suppliers"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Complex multi-table JOINs",
+      "reasoning": "Traverses six tables (returns -> customers, shipment_items -> shipments, products -> suppliers) to attribute damaged and defective returns back to source suppliers.",
+      "tables_used": [
+        "customers",
+        "products",
+        "returns",
+        "shipment_items",
+        "shipments",
+        "suppliers"
+      ],
+      "complexity_features": "6-table chain join + IN predicate",
+      "validated_row_count": 20
+    }
+  },
+  "log_hard_003": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "shipment_id"
+    ],
+    "alternate_keys": [
+      [
+        "tracking_number"
+      ]
+    ],
+    "required_columns": [
+      "shipment_id",
+      "tracking_number",
+      "origin_warehouse_code",
+      "hub_warehouse_code",
+      "hub_city"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "multi_join",
+      "self_join",
+      "distinct",
+      "routing"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Complex multi-table JOINs",
+      "reasoning": "Joins delivery_events, shipments, and two aliases of warehouses to detect cross-hub transit scans occurring at a different facility than the origin warehouse.",
+      "tables_used": [
+        "delivery_events",
+        "shipments",
+        "warehouses"
+      ],
+      "complexity_features": "4-table join (2x warehouses self-join) + DISTINCT",
+      "validated_row_count": 168
+    }
+  },
+  "log_hard_004": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "purchase_order_id"
+    ],
+    "alternate_keys": [
+      [
+        "po_number"
+      ]
+    ],
+    "required_columns": [
+      "purchase_order_id",
+      "po_number",
+      "supplier_name",
+      "warehouse_code",
+      "sku",
+      "po_unit_cost",
+      "catalog_unit_cost"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "multi_join",
+      "cost_audit"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Complex multi-table JOINs",
+      "reasoning": "Joins purchase_orders across suppliers, warehouses, and products to audit unit cost discrepancies between contracted PO price and current product catalog cost.",
+      "tables_used": [
+        "products",
+        "purchase_orders",
+        "suppliers",
+        "warehouses"
+      ],
+      "complexity_features": "4-table join + cross-table unit cost variance predicate",
+      "validated_row_count": 2
+    }
+  },
+  "log_hard_005": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "shipment_id"
+    ],
+    "alternate_keys": [
+      [
+        "tracking_number"
+      ]
+    ],
+    "required_columns": [
+      "shipment_id",
+      "tracking_number",
+      "plate_number",
+      "full_name",
+      "total_cargo_weight_kg",
+      "max_payload_kg",
+      "utilization_pct"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {
+      "total_cargo_weight_kg": [
+        "total_weight_kg"
+      ],
+      "utilization_pct": [
+        "payload_utilization_pct"
+      ]
+    },
+    "tags": [
+      "multi_join",
+      "aggregate",
+      "ratio"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Complex multi-table JOINs",
+      "reasoning": "Joins five tables to aggregate item weight across shipment lines and compute payload utilization relative to assigned heavy truck capacity.",
+      "tables_used": [
+        "drivers",
+        "products",
+        "shipment_items",
+        "shipments",
+        "vehicles"
+      ],
+      "complexity_features": "5-table join + weighted SUM + ratio utilization calculation",
+      "validated_row_count": 89
+    }
+  },
+  "log_hard_006": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "warehouse_id",
+      "category"
+    ],
+    "alternate_keys": [
+      [
+        "warehouse_code",
+        "category"
+      ]
+    ],
+    "required_columns": [
+      "warehouse_id",
+      "warehouse_code",
+      "category",
+      "supplier_count",
+      "net_units"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "multi_join",
+      "count_distinct",
+      "having",
+      "inventory"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Complex multi-table JOINs",
+      "reasoning": "Joins warehouses, inventory_transactions, products, and suppliers to compute distinct supplier diversity and net stock units per warehouse and category.",
+      "tables_used": [
+        "inventory_transactions",
+        "products",
+        "suppliers",
+        "warehouses"
+      ],
+      "complexity_features": "4-table join + COUNT(DISTINCT) + HAVING SUM > 0",
+      "validated_row_count": 30
+    }
+  },
+  "log_hard_007": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "segment",
+      "category"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "segment",
+      "category",
+      "customer_count",
+      "shipment_count",
+      "total_units",
+      "total_revenue"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "multi_join",
+      "count_distinct",
+      "matrix"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Complex multi-table JOINs",
+      "reasoning": "Joins customers, non-cancelled shipments, shipment_items, and products to cross-tabulate distinct customer reach, distinct shipments, units shipped, and revenue per segment and category.",
+      "tables_used": [
+        "customers",
+        "products",
+        "shipment_items",
+        "shipments"
+      ],
+      "complexity_features": "4-table join + dual COUNT(DISTINCT) + multi-metric SUM",
+      "validated_row_count": 24
+    }
+  },
+  "log_hard_008": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "supplier_id"
+    ],
+    "alternate_keys": [
+      [
+        "supplier_code"
+      ]
+    ],
+    "required_columns": [
+      "supplier_id",
+      "supplier_code",
+      "supplier_name",
+      "po_spend",
+      "shipped_revenue",
+      "refund_total"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "multi_cte",
+      "left_join",
+      "coalesce",
+      "suppliers"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Multiple CTEs and analytical queries",
+      "reasoning": "Separates received PO spend, non-cancelled shipped product revenue, and product return refunds into three independent CTEs before left-joining to suppliers so multi-granularity metrics do not multiply.",
+      "tables_used": [
+        "products",
+        "purchase_orders",
+        "returns",
+        "shipment_items",
+        "shipments",
+        "suppliers"
+      ],
+      "complexity_features": "3 independent CTEs + LEFT JOINs + COALESCE zero preservation",
+      "validated_row_count": 18
+    }
+  },
+  "log_hard_009": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "segment"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "segment",
+      "gross_sales",
+      "total_freight",
+      "total_refunds",
+      "net_revenue"
+    ],
+    "order_matters": true,
+    "acceptable_aliases": {},
+    "tags": [
+      "multi_cte",
+      "left_join",
+      "ordering",
+      "financial"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Multiple CTEs and analytical queries",
+      "reasoning": "Isolates shipment-level freight, line-item gross sales, and return refunds into three segment-level CTEs before combining them, preventing fan-out multiplication of freight costs.",
+      "tables_used": [
+        "customers",
+        "returns",
+        "shipment_items",
+        "shipments"
+      ],
+      "complexity_features": "3 granularity-isolated CTEs + derived net_revenue + ORDER BY DESC",
+      "validated_row_count": 4
+    }
+  },
+  "log_hard_010": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "warehouse_id",
+      "product_id"
+    ],
+    "alternate_keys": [
+      [
+        "warehouse_code",
+        "sku"
+      ]
+    ],
+    "required_columns": [
+      "warehouse_id",
+      "warehouse_code",
+      "product_id",
+      "sku",
+      "current_stock",
+      "reorder_level",
+      "inbound_units",
+      "outbound_units"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "cte",
+      "conditional_sum",
+      "inventory",
+      "threshold"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Multiple CTEs and analytical queries",
+      "reasoning": "Aggregates net inventory, inbound PO receipts, and positive outbound shipments in a CTE per warehouse-product pair, then compares net stock against product reorder_level.",
+      "tables_used": [
+        "inventory_transactions",
+        "products",
+        "warehouses"
+      ],
+      "complexity_features": "CTE with conditional SUM/ABS + reorder_level threshold comparison",
+      "validated_row_count": 46
+    }
+  },
+  "log_hard_011": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "segment",
+      "customer_id"
+    ],
+    "alternate_keys": [
+      [
+        "segment",
+        "account_code"
+      ]
+    ],
+    "required_columns": [
+      "segment",
+      "customer_id",
+      "account_code",
+      "company_name",
+      "customer_sales",
+      "segment_sales",
+      "segment_share_pct"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "multi_cte",
+      "window",
+      "per_group_top_k",
+      "share_pct"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Multiple CTEs and analytical queries",
+      "reasoning": "Chains three dependent CTEs to compute customer revenue, segment totals, and per-segment top revenue ranking with percentage share of segment sales.",
+      "tables_used": [
+        "customers",
+        "shipment_items",
+        "shipments"
+      ],
+      "complexity_features": "3 chained CTEs + segment share percentage + RANK() OVER PARTITION",
+      "validated_row_count": 4
+    }
+  },
+  "log_hard_012": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "warehouse_id"
+    ],
+    "alternate_keys": [
+      [
+        "warehouse_code"
+      ]
+    ],
+    "required_columns": [
+      "warehouse_id",
+      "warehouse_code",
+      "warehouse_name",
+      "received_po_count",
+      "received_po_cost",
+      "avg_receipt_delay_days",
+      "on_time_po_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "cte",
+      "left_join",
+      "null_handling",
+      "date_arithmetic"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Multiple CTEs and analytical queries",
+      "reasoning": "Aggregates received purchase order receipt counts, spend, delay days, and on-time counts in a CTE before left-joining all warehouses so empty warehouses are preserved cleanly.",
+      "tables_used": [
+        "purchase_orders",
+        "warehouses"
+      ],
+      "complexity_features": "CTE with FILTER + AVG date delta + LEFT JOIN preserving WH-010",
+      "validated_row_count": 10
+    }
+  },
+  "log_hard_013": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "driver_id"
+    ],
+    "alternate_keys": [
+      [
+        "employee_code"
+      ]
+    ],
+    "required_columns": [
+      "driver_id",
+      "employee_code",
+      "full_name",
+      "handled_shipments",
+      "delivered_shipments",
+      "delayed_or_late_shipments",
+      "delay_exception_events"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "multi_cte",
+      "left_join",
+      "filter_clause",
+      "sla"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Multiple CTEs and analytical queries",
+      "reasoning": "Builds a two-CTE scorecard separating driver shipment outcomes from delay-exception event counts so shipment rows are not duplicated by delivery events.",
+      "tables_used": [
+        "delivery_events",
+        "drivers",
+        "shipments"
+      ],
+      "complexity_features": "2 decoupled CTEs + FILTER conditional counts + date SLA check",
+      "validated_row_count": 30
+    }
+  },
+  "log_hard_014": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "customer_id"
+    ],
+    "alternate_keys": [
+      [
+        "account_code"
+      ]
+    ],
+    "required_columns": [
+      "customer_id",
+      "account_code",
+      "company_name",
+      "segment",
+      "total_sales"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "cte",
+      "correlated_subquery",
+      "peer_comparison"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Correlated and nested subqueries",
+      "reasoning": "Computes total non-cancelled item revenue per customer and uses a correlated subquery to filter customers above their own segment's average active customer revenue.",
+      "tables_used": [
+        "customers",
+        "shipment_items",
+        "shipments"
+      ],
+      "complexity_features": "CTE + correlated scalar AVG subquery grouped by segment",
+      "validated_row_count": 36
+    }
+  },
+  "log_hard_015": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "product_id"
+    ],
+    "alternate_keys": [
+      [
+        "sku"
+      ]
+    ],
+    "required_columns": [
+      "product_id",
+      "sku",
+      "product_name",
+      "category"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "correlated_subquery",
+      "exists",
+      "not_exists"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Correlated and nested subqueries",
+      "reasoning": "Combines correlated EXISTS against shipment_items with NOT EXISTS against returns to find shipped products that have a 0% return history.",
+      "tables_used": [
+        "products",
+        "returns",
+        "shipment_items"
+      ],
+      "complexity_features": "Dual correlated EXISTS and NOT EXISTS semi-join / anti-join",
+      "validated_row_count": 33
+    }
+  },
+  "log_hard_016": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "supplier_id"
+    ],
+    "alternate_keys": [
+      [
+        "supplier_code"
+      ]
+    ],
+    "required_columns": [
+      "supplier_id",
+      "supplier_code",
+      "supplier_name",
+      "distinct_warehouse_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "correlated_subquery",
+      "not_exists",
+      "count_distinct",
+      "having"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Correlated and nested subqueries",
+      "reasoning": "Applies universal quantification via correlated NOT EXISTS (no discontinued primary products) combined with multi-warehouse received PO coverage (COUNT DISTINCT >= 5).",
+      "tables_used": [
+        "products",
+        "purchase_orders",
+        "suppliers"
+      ],
+      "complexity_features": "Correlated NOT EXISTS universal condition + COUNT(DISTINCT) >= 5",
+      "validated_row_count": 14
+    }
+  },
+  "log_hard_017": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "product_id"
+    ],
+    "alternate_keys": [
+      [
+        "sku"
+      ]
+    ],
+    "required_columns": [
+      "product_id",
+      "sku",
+      "product_name",
+      "qty_2025",
+      "qty_2026"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "correlated_subquery",
+      "date_range",
+      "yoy_comparison"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Correlated and nested subqueries",
+      "reasoning": "Uses correlated scalar subqueries per product to compare non-cancelled shipped units in calendar year 2026 (UTC) against 2025 (UTC), handling zero-volume 2025 items via COALESCE.",
+      "tables_used": [
+        "products",
+        "shipment_items",
+        "shipments"
+      ],
+      "complexity_features": "Correlated year-over-year UTC range subqueries + COALESCE",
+      "validated_row_count": 42
+    }
+  },
+  "log_hard_018": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "vehicle_id"
+    ],
+    "alternate_keys": [
+      [
+        "plate_number"
+      ]
+    ],
+    "required_columns": [
+      "vehicle_id",
+      "plate_number",
+      "vehicle_type",
+      "shipment_count",
+      "avg_freight_cost"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "nested_subquery",
+      "having",
+      "fleet"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Correlated and nested subqueries",
+      "reasoning": "Compares each vehicle's average assigned freight cost against a nested scalar subquery computing global average freight cost across all vehicle-assigned shipments.",
+      "tables_used": [
+        "shipments",
+        "vehicles"
+      ],
+      "complexity_features": "GROUP BY HAVING AVG > nested global scalar subquery",
+      "validated_row_count": 13
+    }
+  },
+  "log_hard_019": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "shipment_id"
+    ],
+    "alternate_keys": [
+      [
+        "tracking_number"
+      ]
+    ],
+    "required_columns": [
+      "shipment_id",
+      "tracking_number",
+      "status",
+      "origin_warehouse_id"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "correlated_subquery",
+      "exists",
+      "not_exists",
+      "exception_detection"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Correlated and nested subqueries",
+      "reasoning": "Combines status filtering with correlated EXISTS ('delay_exception') and NOT EXISTS ('delivered') checks on delivery_events to surface active stalled shipments.",
+      "tables_used": [
+        "delivery_events",
+        "shipments"
+      ],
+      "complexity_features": "Status filter + correlated EXISTS & NOT EXISTS on delivery_events",
+      "validated_row_count": 22
+    }
+  },
+  "log_hard_020": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "service_level",
+      "order_month"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "service_level",
+      "order_month",
+      "monthly_freight_cost",
+      "cumulative_freight_cost"
+    ],
+    "order_matters": true,
+    "acceptable_aliases": {},
+    "tags": [
+      "window",
+      "running_sum",
+      "date_filter",
+      "ordering"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Window functions and ranking",
+      "reasoning": "Aggregates monthly freight cost per service level in 2026 (UTC) and applies a partitioned cumulative SUM() window over ordered months.",
+      "tables_used": [
+        "shipments"
+      ],
+      "complexity_features": "CTE + SUM() OVER (PARTITION BY service_level ORDER BY month)",
+      "validated_row_count": 36
+    }
+  },
+  "log_hard_021": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "product_id"
+    ],
+    "alternate_keys": [
+      [
+        "sku"
+      ]
+    ],
+    "required_columns": [
+      "category",
+      "product_id",
+      "sku",
+      "product_name",
+      "total_revenue",
+      "revenue_rank"
+    ],
+    "order_matters": true,
+    "acceptable_aliases": {},
+    "tags": [
+      "window",
+      "dense_rank",
+      "per_group_top_k",
+      "ordering"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Window functions and ranking",
+      "reasoning": "Uses DENSE_RANK() partitioned by product category over non-cancelled item revenue and filters to the top 2 revenue tiers per category with deterministic tie sorting.",
+      "tables_used": [
+        "products",
+        "shipment_items",
+        "shipments"
+      ],
+      "complexity_features": "3-table revenue CTE + DENSE_RANK() OVER PARTITION <= 2",
+      "validated_row_count": 12
+    }
+  },
+  "log_hard_022": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "shipment_id"
+    ],
+    "alternate_keys": [
+      [
+        "tracking_number"
+      ]
+    ],
+    "required_columns": [
+      "shipment_id",
+      "customer_id",
+      "tracking_number",
+      "order_timestamp",
+      "freight_cost",
+      "freight_delta"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "window",
+      "lag",
+      "time_series"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Window functions and ranking",
+      "reasoning": "Applies LAG() partitioned by customer ordered chronologically (with shipment_id tie-break) on non-cancelled shipments to compute shipment-to-shipment freight changes.",
+      "tables_used": [
+        "shipments"
+      ],
+      "complexity_features": "LAG() OVER (PARTITION BY customer_id ORDER BY timestamp, id) delta",
+      "validated_row_count": 164
+    }
+  },
+  "log_hard_023": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "warehouse_id"
+    ],
+    "alternate_keys": [
+      [
+        "warehouse_code"
+      ]
+    ],
+    "required_columns": [
+      "warehouse_id",
+      "warehouse_code",
+      "warehouse_name",
+      "total_received_spend",
+      "spend_rank",
+      "pct_below_top"
+    ],
+    "order_matters": true,
+    "acceptable_aliases": {},
+    "tags": [
+      "window",
+      "rank",
+      "global_max",
+      "ordering"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Window functions and ranking",
+      "reasoning": "Combines RANK() and global window MAX() OVER () across active warehouses' received purchase order spend to compute rank and percentage shortfall below the highest-spending hub.",
+      "tables_used": [
+        "purchase_orders",
+        "warehouses"
+      ],
+      "complexity_features": "LEFT JOIN spend CTE + RANK() OVER () + MAX() OVER () % gap",
+      "validated_row_count": 9
+    }
+  },
+  "log_hard_024": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "customer_id"
+    ],
+    "alternate_keys": [
+      [
+        "account_code"
+      ]
+    ],
+    "required_columns": [
+      "segment",
+      "customer_id",
+      "account_code",
+      "company_name",
+      "total_freight_cost",
+      "segment_rank"
+    ],
+    "order_matters": true,
+    "acceptable_aliases": {},
+    "tags": [
+      "window",
+      "row_number",
+      "per_group_top_k",
+      "ordering"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Window functions and ranking",
+      "reasoning": "Uses ROW_NUMBER() partitioned by customer segment ordered by total non-cancelled freight spend descending (ties broken by customer_id ascending) to select top 3 customers per segment.",
+      "tables_used": [
+        "customers",
+        "shipments"
+      ],
+      "complexity_features": "ROW_NUMBER() OVER PARTITION BY segment with deterministic tie-break",
+      "validated_row_count": 12
+    }
+  },
+  "log_hard_025": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "shipment_id"
+    ],
+    "alternate_keys": [
+      [
+        "tracking_number"
+      ]
+    ],
+    "required_columns": [
+      "shipment_id",
+      "tracking_number",
+      "service_level",
+      "span_hours",
+      "service_avg_span_hours"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "window",
+      "partition_avg",
+      "epoch_duration",
+      "having"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Window functions and ranking",
+      "reasoning": "Calculates event-timeline span in hours per multi-event shipment, then overlays service-level peer average span via AVG() OVER (PARTITION BY service_level).",
+      "tables_used": [
+        "delivery_events",
+        "shipments"
+      ],
+      "complexity_features": "HAVING COUNT >= 2 + EXTRACT(EPOCH) span + AVG() OVER PARTITION",
+      "validated_row_count": 256
+    }
+  },
+  "log_hard_026": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "shipment_id"
+    ],
+    "alternate_keys": [
+      [
+        "tracking_number"
+      ]
+    ],
+    "required_columns": [
+      "shipment_id",
+      "tracking_number",
+      "distinct_category_count",
+      "total_quantity",
+      "total_item_value"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "aggregate",
+      "count_distinct",
+      "having"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Advanced aggregations and HAVING",
+      "reasoning": "Joins shipments, shipment_items, and products to group by shipment and filter via COUNT(DISTINCT category) >= 3.",
+      "tables_used": [
+        "products",
+        "shipment_items",
+        "shipments"
+      ],
+      "complexity_features": "3-table join + GROUP BY + HAVING COUNT(DISTINCT category) >= 3",
+      "validated_row_count": 69
+    }
+  },
+  "log_hard_027": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "warehouse_id"
+    ],
+    "alternate_keys": [
+      [
+        "warehouse_code"
+      ]
+    ],
+    "required_columns": [
+      "warehouse_id",
+      "warehouse_code",
+      "warehouse_name",
+      "total_shipments",
+      "delivered_count",
+      "late_delivered_count",
+      "cancelled_count",
+      "on_time_delivered_pct"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "aggregate",
+      "conditional_agg",
+      "nullif",
+      "having",
+      "sla"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Advanced aggregations and HAVING",
+      "reasoning": "Performs conditional aggregation with FILTER/CASE and safe NULLIF division to summarize shipment volume, delivered count, late delivered count, cancelled count, and on-time delivery percentage per high-volume active warehouse.",
+      "tables_used": [
+        "shipments",
+        "warehouses"
+      ],
+      "complexity_features": "Multiple FILTER conditional counts + NULLIF safe rate + HAVING >= 10",
+      "validated_row_count": 8
+    }
+  },
+  "log_hard_028": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "warehouse_id"
+    ],
+    "alternate_keys": [
+      [
+        "warehouse_code"
+      ]
+    ],
+    "required_columns": [
+      "warehouse_id",
+      "warehouse_code",
+      "warehouse_name",
+      "inbound_po_qty",
+      "outbound_shipment_qty",
+      "return_restock_qty",
+      "net_adjustment_writeoff_qty"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "aggregate",
+      "pivot_case",
+      "having",
+      "inventory"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Advanced aggregations and HAVING",
+      "reasoning": "Pivots inventory transaction quantities by tx_type using conditional CASE sums and filters warehouses with restocks or net negative adjustments/writeoffs via HAVING.",
+      "tables_used": [
+        "inventory_transactions",
+        "warehouses"
+      ],
+      "complexity_features": "4-bucket CASE WHEN quantity pivot + compound HAVING filter",
+      "validated_row_count": 4
+    }
+  },
+  "log_hard_029": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "product_id"
+    ],
+    "alternate_keys": [
+      [
+        "sku"
+      ]
+    ],
+    "required_columns": [
+      "product_id",
+      "product_name",
+      "sku",
+      "shipment_count",
+      "total_units_shipped",
+      "total_shipped_revenue"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "aggregate",
+      "having",
+      "nested_in",
+      "duplicate_edge_case"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Advanced aggregations and HAVING",
+      "reasoning": "Filters to duplicate-named catalog products via nested GROUP BY HAVING COUNT(*) > 1, then aggregates non-cancelled shipped volume per SKU with HAVING SUM(quantity) >= 15.",
+      "tables_used": [
+        "products",
+        "shipment_items",
+        "shipments"
+      ],
+      "complexity_features": "3-table join + IN duplicate-name subquery + HAVING SUM >= 15",
+      "validated_row_count": 4
+    }
+  },
+  "log_hard_030": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "customer_id"
+    ],
+    "alternate_keys": [
+      [
+        "account_code"
+      ]
+    ],
+    "required_columns": [
+      "customer_id",
+      "account_code",
+      "company_name",
+      "non_cancelled_shipments",
+      "return_count",
+      "total_refund_amount"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "multi_cte",
+      "having_threshold",
+      "customers",
+      "returns"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Advanced aggregations and HAVING",
+      "reasoning": "Aggregates shipment counts and return counts separately per customer before intersecting customers with >= 3 non-cancelled shipments and >= 2 returns.",
+      "tables_used": [
+        "customers",
+        "returns",
+        "shipments"
+      ],
+      "complexity_features": "2 decoupled customer CTEs intersecting shipments >= 3 and returns >= 2",
+      "validated_row_count": 8
+    }
+  },
+  "log_hard_031": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "order_year",
+      "order_quarter"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "order_year",
+      "order_quarter",
+      "delivered_count",
+      "on_time_count",
+      "late_count",
+      "avg_delay_days"
+    ],
+    "order_matters": true,
+    "acceptable_aliases": {},
+    "tags": [
+      "date_extract",
+      "sla",
+      "conditional_agg",
+      "ordering"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Date and delivery performance analysis",
+      "reasoning": "Groups delivered shipments by UTC year and quarter to compute on-time vs. late SLA counts and average calendar-day delay relative to promised delivery date.",
+      "tables_used": [
+        "shipments"
+      ],
+      "complexity_features": "UTC EXTRACT(YEAR/QUARTER) + SLA FILTER counts + date diff AVG",
+      "validated_row_count": 7
+    }
+  },
+  "log_hard_032": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "warehouse_id",
+      "service_level"
+    ],
+    "alternate_keys": [
+      [
+        "warehouse_code",
+        "service_level"
+      ]
+    ],
+    "required_columns": [
+      "warehouse_id",
+      "warehouse_code",
+      "service_level",
+      "dispatched_count",
+      "avg_dispatch_hours"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "date_arithmetic",
+      "epoch_duration",
+      "having"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Date and delivery performance analysis",
+      "reasoning": "Computes timestamp difference in hours between order_timestamp and dispatched_at grouped by warehouse and service level, filtering to combinations with >= 5 dispatched shipments.",
+      "tables_used": [
+        "shipments",
+        "warehouses"
+      ],
+      "complexity_features": "Timestamp EPOCH latency AVG grouped by warehouse/service + HAVING >= 5",
+      "validated_row_count": 10
+    }
+  },
+  "log_hard_033": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "supplier_id"
+    ],
+    "alternate_keys": [
+      [
+        "supplier_code"
+      ]
+    ],
+    "required_columns": [
+      "supplier_id",
+      "supplier_code",
+      "supplier_name",
+      "total_received_pos",
+      "late_po_count",
+      "max_days_overdue"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "date_comparison",
+      "having",
+      "suppliers"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Date and delivery performance analysis",
+      "reasoning": "Evaluates supplier PO timeliness by comparing received_date against expected_date, filtering suppliers with >= 5 late receipts and reporting worst overdue duration.",
+      "tables_used": [
+        "purchase_orders",
+        "suppliers"
+      ],
+      "complexity_features": "Date comparison received > expected + MAX overdue + HAVING FILTER >= 5",
+      "validated_row_count": 14
+    }
+  },
+  "log_hard_034": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "disposition"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "disposition",
+      "return_count",
+      "avg_days_after_delivery",
+      "avg_restock_hours"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "date_arithmetic",
+      "null_handling",
+      "returns"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Date and delivery performance analysis",
+      "reasoning": "Joins returns, shipment_items, and delivered shipments to measure average days until return request and nullable restock lag in hours per disposition.",
+      "tables_used": [
+        "returns",
+        "shipment_items",
+        "shipments"
+      ],
+      "complexity_features": "3-table join + date diff + nullable CASE EPOCH restock lag",
+      "validated_row_count": 4
+    }
+  },
+  "log_hard_035": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "event_type"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "event_type",
+      "total_events",
+      "at_warehouse_count",
+      "off_facility_count",
+      "with_delay_reason_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "null_handling",
+      "conditional_agg"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "NULL handling and edge cases",
+      "reasoning": "Analyzes nullable facility_warehouse_id and delay_reason columns across all delivery_events event types.",
+      "tables_used": [
+        "delivery_events"
+      ],
+      "complexity_features": "NULL-aware COUNT(col) vs FILTER(WHERE col IS NULL) audit",
+      "validated_row_count": 6
+    }
+  },
+  "log_hard_036": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "segment"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "segment",
+      "undiscounted_item_count",
+      "discounted_item_count",
+      "avg_discount_pct",
+      "total_line_revenue"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "null_handling",
+      "join",
+      "conditional_agg"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "NULL handling and edge cases",
+      "reasoning": "Splits nullable discount_pct vs non-null discounted lines per customer segment while testing how AVG skips NULL discount percentages.",
+      "tables_used": [
+        "customers",
+        "shipment_items",
+        "shipments"
+      ],
+      "complexity_features": "3-table join + IS NULL/IS NOT NULL split + NULL-ignoring AVG",
+      "validated_row_count": 4
+    }
+  },
+  "log_hard_037": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "vehicle_id"
+    ],
+    "alternate_keys": [
+      [
+        "plate_number"
+      ]
+    ],
+    "required_columns": [
+      "vehicle_id",
+      "plate_number",
+      "vehicle_type",
+      "status",
+      "warehouse_name"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "left_join",
+      "not_exists",
+      "null_handling",
+      "unmatched_edge_case"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "NULL handling and edge cases",
+      "reasoning": "Left-joins vehicles to warehouses (respecting nullable home_warehouse_id) and checks NOT EXISTS on shipments to locate completely unutilized fleet assets.",
+      "tables_used": [
+        "shipments",
+        "vehicles",
+        "warehouses"
+      ],
+      "complexity_features": "LEFT JOIN nullable FK + correlated NOT EXISTS unmatched fleet filter",
+      "validated_row_count": 3
+    }
+  },
+  "log_hard_038": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "product_id"
+    ],
+    "alternate_keys": [
+      [
+        "sku"
+      ]
+    ],
+    "required_columns": [
+      "product_id",
+      "sku",
+      "product_name",
+      "total_shipped_qty",
+      "total_returned_qty",
+      "return_rate_pct"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "multi_cte",
+      "ratio",
+      "returns",
+      "threshold"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Inventory, returns, and supplier analytics",
+      "reasoning": "Aggregates product shipped quantity and returned quantity in separate CTEs before computing exact product return rates exceeding 10%.",
+      "tables_used": [
+        "products",
+        "returns",
+        "shipment_items",
+        "shipments"
+      ],
+      "complexity_features": "2 CTEs (shipped vs returned) + return rate > 10% threshold filter",
+      "validated_row_count": 4
+    }
+  },
+  "log_hard_039": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "warehouse_id"
+    ],
+    "alternate_keys": [
+      [
+        "warehouse_code"
+      ]
+    ],
+    "required_columns": [
+      "warehouse_id",
+      "warehouse_code",
+      "warehouse_name",
+      "stocked_sku_count",
+      "below_reorder_sku_count",
+      "total_net_units"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "cte",
+      "inventory",
+      "reorder_threshold",
+      "conditional_agg"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Inventory, returns, and supplier analytics",
+      "reasoning": "First summarizes net inventory per (warehouse_id, product_id) in a CTE, then aggregates warehouse-level SKU stocking health against products.reorder_level.",
+      "tables_used": [
+        "inventory_transactions",
+        "products",
+        "warehouses"
+      ],
+      "complexity_features": "2-level aggregation: (warehouse, product) net balance CTE -> warehouse health",
+      "validated_row_count": 9
+    }
+  },
+  "log_hard_040": {
+    "db_url": "env:LOGISTICS_READONLY_DATABASE_URL",
+    "dialect": "postgres",
+    "record_key": [
+      "supplier_id"
+    ],
+    "alternate_keys": [
+      [
+        "supplier_code"
+      ]
+    ],
+    "required_columns": [
+      "supplier_id",
+      "supplier_code",
+      "supplier_name",
+      "affected_product_count",
+      "total_defect_return_units",
+      "total_defect_refund_amount"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "multi_join",
+      "count_distinct",
+      "having",
+      "returns",
+      "suppliers"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "source": "m4_logistics_test",
+      "verified_phase": "logistics_hard_40",
+      "category": "Inventory, returns, and supplier analytics",
+      "reasoning": "Traverses suppliers -> products -> shipment_items -> returns to identify vendors experiencing recurring product quality/transit failures across >= 2 distinct products.",
+      "tables_used": [
+        "products",
+        "returns",
+        "shipment_items",
+        "suppliers"
+      ],
+      "complexity_features": "4-table supply chain trace + HAVING COUNT(DISTINCT product_id) >= 2",
+      "validated_row_count": 3
+    }
+  }
+}

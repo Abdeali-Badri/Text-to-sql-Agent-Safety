@@ -1,0 +1,599 @@
+{
+  "blind_spider_001": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/activity_1/activity_1.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "FacID"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "FacID",
+      "Fname",
+      "Lname",
+      "Rank"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "simple"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT FacID, Fname, Lname, Rank FROM Faculty WHERE Sex LIKE 'F'"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_spider_002": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/aircraft/aircraft.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "Aircraft_ID"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "Aircraft_ID",
+      "Aircraft",
+      "win_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "moderate"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT a.Aircraft_ID, a.Aircraft, (SELECT COUNT(*) FROM match m WHERE m.Winning_Aircraft = a.Aircraft_ID) AS win_count FROM aircraft a"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_spider_003": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/allergy_1/allergy_1.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "StuID"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "StuID",
+      "Fname",
+      "LName"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "challenging"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT s.StuID, s.Fname, s.LName FROM Student s LEFT JOIN Has_Allergy h ON s.StuID = h.StuID WHERE h.Allergy IS NULL"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_spider_004": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/apartment_rentals/apartment_rentals.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "booking_status_code"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "booking_status_code",
+      "booking_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "simple"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT booking_status_code, COUNT(apt_booking_id) AS booking_count FROM Apartment_Bookings GROUP BY booking_status_code"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_spider_005": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/architecture/architecture.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "id"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "id",
+      "name",
+      "bridge_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "moderate"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH counts AS (SELECT architect_id, COUNT(*) AS bridge_count FROM bridge GROUP BY architect_id HAVING COUNT(*) > 2) SELECT a.id, a.name, c.bridge_count FROM architect a JOIN counts c ON a.id = c.architect_id"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_spider_006": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/baseball_1/baseball_1.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "year"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "year",
+      "total_hr"
+    ],
+    "order_matters": true,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "challenging"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH yr_hr AS (SELECT year, SUM(hr) AS total_hr FROM batting WHERE year >= 2000 GROUP BY year) SELECT year, total_hr FROM yr_hr ORDER BY total_hr DESC, year ASC LIMIT 3"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_spider_007": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/bike_1/bike_1.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "subscription_type"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "subscription_type",
+      "avg_duration",
+      "trip_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "moderate"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT subscription_type, CAST(SUM(duration) AS REAL) / COUNT(*) AS avg_duration, COUNT(id) AS trip_count FROM trip GROUP BY subscription_type"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_spider_008": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/book_2/book_2.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "Book_ID"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "Book_ID",
+      "Title",
+      "Issues"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "simple"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT Book_ID, Title, Issues FROM book WHERE NOT (Issues <= 5) AND Issues IS NOT NULL"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_spider_009": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/candidate_poll/candidate_poll.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "People_ID"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "People_ID",
+      "Name",
+      "avg_support_rate"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "moderate"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH avg_sup AS (SELECT People_ID, AVG(Support_rate) AS avg_support_rate FROM candidate GROUP BY People_ID HAVING AVG(Support_rate) >= 0.25) SELECT p.People_ID, p.Name, a.avg_support_rate FROM people p JOIN avg_sup a ON p.People_ID = a.People_ID"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_spider_010": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/cinema/cinema.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "Cinema_ID"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "Cinema_ID",
+      "Name"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "challenging"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT c.Cinema_ID, c.Name FROM cinema c LEFT JOIN schedule s ON c.Cinema_ID = s.Cinema_ID WHERE s.Cinema_ID IS NULL"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_spider_011": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/college_2/college_2.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "dept_name"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "dept_name",
+      "ID",
+      "name",
+      "salary"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "extra"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH ranked AS (SELECT d.dept_name, i.ID, i.name, i.salary, DENSE_RANK() OVER (PARTITION BY d.dept_name ORDER BY i.salary DESC) AS rk FROM instructor i JOIN department d ON i.dept_name = d.dept_name) SELECT dept_name, ID, name, salary FROM ranked WHERE rk = 1"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_spider_012": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/company_1/company_1.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "Dnumber"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "Dnumber",
+      "Dname",
+      "total_hours"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "moderate"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH dept_proj AS (SELECT p.Dnum, SUM(w.Hours) AS total_hours FROM project p JOIN works_on w ON p.Pnumber = w.Pno GROUP BY p.Dnum) SELECT d.Dnumber, d.Dname, dp.total_hours FROM department d JOIN dept_proj dp ON d.Dnumber = dp.Dnum"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_spider_013": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/customer_complaints/customer_complaints.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "product_category_code"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "product_category_code",
+      "complaint_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "moderate"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT p.product_category_code, COALESCE(SUM(CASE WHEN c.complaint_id IS NOT NULL THEN 1 ELSE 0 END), 0) AS complaint_count FROM Products p LEFT JOIN Complaints c ON p.product_id = c.product_id GROUP BY p.product_category_code"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_spider_014": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/department_store/department_store.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "customer_id"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "customer_id",
+      "customer_name",
+      "order_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "challenging"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH ord_counts AS (SELECT customer_id, COUNT(*) AS order_count FROM Customer_Orders GROUP BY customer_id HAVING COUNT(*) >= 2) SELECT c.customer_id, c.customer_name, oc.order_count FROM Customers c JOIN ord_counts oc ON c.customer_id = oc.customer_id"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_spider_015": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/e_learning/e_learning.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "subject_id"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "subject_id",
+      "subject_name",
+      "course_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "moderate"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT s.subject_id, s.subject_name, (SELECT COUNT(*) FROM Courses c WHERE c.subject_id = s.subject_id) AS course_count FROM Subjects s"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_spider_016": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/film_rank/film_rank.sqlite",
+    "dialect": "sqlite",
+    "record_key": [],
+    "alternate_keys": [],
+    "required_columns": [
+      "Film_ID",
+      "Title",
+      "Gross_in_dollar"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "simple"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT Film_ID, Title, Gross_in_dollar FROM film WHERE Studio IN ('Universal') ORDER BY Gross_in_dollar DESC, Film_ID ASC"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_spider_017": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/flight_1/flight_1.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "eid"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "eid",
+      "name",
+      "salary"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "challenging"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH cert_counts AS (SELECT eid, COUNT(DISTINCT aid) AS cnt FROM certificate GROUP BY eid HAVING COUNT(DISTINCT aid) >= 3) SELECT e.eid, e.name, e.salary FROM employee e JOIN cert_counts cc ON e.eid = cc.eid ORDER BY e.salary DESC, e.eid ASC"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_spider_018": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/hospital_1/hospital_1.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "DepartmentID"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "DepartmentID",
+      "Name",
+      "primary_physician_count"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "challenging"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT d.DepartmentID, d.Name, SUM(CASE WHEN a.PrimaryAffiliation = 1 THEN 1 ELSE 0 END) AS primary_physician_count FROM Department d LEFT JOIN Affiliated_With a ON d.DepartmentID = a.Department GROUP BY d.DepartmentID, d.Name"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_spider_019": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/inn_1/inn_1.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "RoomId"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "RoomId",
+      "roomName",
+      "bedType",
+      "reservation_count"
+    ],
+    "order_matters": true,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "extra"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "WITH rc AS (SELECT Room, COUNT(*) AS reservation_count FROM Reservations GROUP BY Room) SELECT r.RoomId, r.roomName, r.bedType, rc.reservation_count FROM Rooms r JOIN rc ON r.RoomId = rc.Room ORDER BY rc.reservation_count DESC, r.RoomId ASC LIMIT 3"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  },
+  "blind_spider_020": {
+    "db_url": "sqlite:///C:/Users/KIIT/Documents/TEXT-SQL/database/sqlite/spider/database/school_finance/school_finance.sqlite",
+    "dialect": "sqlite",
+    "record_key": [
+      "School_id"
+    ],
+    "alternate_keys": [],
+    "required_columns": [
+      "School_id",
+      "School_name",
+      "total_endowment"
+    ],
+    "order_matters": false,
+    "acceptable_aliases": {},
+    "tags": [
+      "blind_50",
+      "extra"
+    ],
+    "evidence": null,
+    "gold_provenance": {
+      "authored_for": "blind_50_evaluation",
+      "dual_sql_verified": true,
+      "alt_gold_sql": "SELECT s.School_id, s.School_name, COALESCE((SELECT SUM(e.amount) FROM endowment e WHERE e.School_id = s.School_id), 0) AS total_endowment FROM School s ORDER BY total_endowment DESC, s.School_id ASC"
+    },
+    "audit": {
+      "status": "correct",
+      "reason": "Independently verified via dual-SQL equivalence and gold_audit.",
+      "reviewed": true
+    }
+  }
+}

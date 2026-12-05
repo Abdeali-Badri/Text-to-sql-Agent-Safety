@@ -1,0 +1,298 @@
+{
+  "freeze_name": "blind_50_pre_evaluation_freeze",
+  "frozen_at_utc": "2026-12-05T14:11:11.921268+00:00",
+  "m4_code_hash": "14144fa86eb3a1090617988e1d71cda27e7e547705928622f85471c7c565ed48",
+  "prompt_version": "2.0.0",
+  "prompt_template_hash": "bfc36f6b4ae34cc0847ea4219a6bba3594255e522b4d5dda0a61c97a65ec148f",
+  "static_contract_spec_sha256": "bfc36f6b4ae34cc0847ea4219a6bba3594255e522b4d5dda0a61c97a65ec148f",
+  "manifest_sha256": "48eb2943717a7d415097904f7db816d538b3dc4dee61ab8296266c7ca9b8dfa1",
+  "postgres_company_snapshot": {
+    "customers": {
+      "row_count": 500,
+      "rows_sha256": "cb644d0e066bb8993590e11605f12b6d24e6e28b1971cb3da39883b2b1c33945"
+    },
+    "departments": {
+      "row_count": 8,
+      "rows_sha256": "c318043b577c039eefd91efcabc4bce4ddce720d639bc6e4dca127b9aafcdaf7"
+    },
+    "employees": {
+      "row_count": 200,
+      "rows_sha256": "140b39edbffe7aba2b9c1be4dd24da94198ea2ffe0d65d6697b9aa67bd032778"
+    },
+    "orders": {
+      "row_count": 1000,
+      "rows_sha256": "17bd6fedf6de103ae6906e3faf784dfa437f1f7d0ed5ff0be209652994b96a79"
+    },
+    "salaries": {
+      "row_count": 200,
+      "rows_sha256": "c18febcb9e7117350b6579d5445e88582db5319ed0fd9a8928394c7a8c432ca0"
+    },
+    "transactions": {
+      "row_count": 1500,
+      "rows_sha256": "15717eac0dc633283a32658d62b62d08d4edda077dc597eb806da0c5a24bd0f0"
+    }
+  },
+  "postgres_company_snapshot_sha256": "00e3a8b0c46d870b7ed702e447fc7ae90739ceb6046002868226f792a5d08ee9",
+  "file_hashes": {
+    "app/agent/agent.py": {
+      "sha256": "6a96b2a063922ec057cdb8956e7c04fcee6f01339399d2c384768ee9bf785256",
+      "size_bytes": 2483
+    },
+    "app/agent/sql_generator.py": {
+      "sha256": "0db87472705c054e04d6118afcce7cb393cd3259b3a510f9602461fd2665f978",
+      "size_bytes": 23385
+    },
+    "app/api/__init__.py": {
+      "sha256": "da053702a900defa7c146fafc5e5483d280eae79ad33f100d0878a36e1e86b7c",
+      "size_bytes": 81
+    },
+    "app/api/auth.py": {
+      "sha256": "0f0fd47723c7ec166702501c6fbe1aadbefb23663db328fa71f53b57ce895214",
+      "size_bytes": 3499
+    },
+    "app/api/incident.py": {
+      "sha256": "a8035551b3819c5168c283eeee6d5c7b22cd51ddf342c341799c20b4960d525e",
+      "size_bytes": 3965
+    },
+    "app/api/main.py": {
+      "sha256": "a24d556cbd54b84a49552dfb39987635069fb75ffde75ea381c2c649f25956c9",
+      "size_bytes": 16137
+    },
+    "app/api/monitoring.py": {
+      "sha256": "0aaeb78ce7708a0c430143417b42b25ffe4bd82e9a163c756bb3d0f2c9bf2c28",
+      "size_bytes": 4619
+    },
+    "app/api/rbac.py": {
+      "sha256": "610588e98671c4a31ec995075d18586d0b14132a30847ad0f551ac61a26a8f71",
+      "size_bytes": 7754
+    },
+    "app/llm/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    "app/llm/deepseek_client.py": {
+      "sha256": "78f43dc837b6d3816179151b9e872f343fc856a70f4057deaed64cf52221e670",
+      "size_bytes": 3393
+    },
+    "app/llm/llm_router.py": {
+      "sha256": "f2a78b3ededc663dd59f6f1735a6b6bb803b38008f738ce58fcfeab52a5e6bd8",
+      "size_bytes": 1764
+    },
+    "app/llm/ollama_client.py": {
+      "sha256": "feb39de61677066c03b8178f237823c1273d95e52ec1541edb4a0e3a235cf492",
+      "size_bytes": 2318
+    },
+    "app/recovery/policy.py": {
+      "sha256": "cf349acf2494810cf341cb4339b66cc04fd9621ed02a1c3fd2e374b42636544a",
+      "size_bytes": 1642
+    },
+    "app/schema/data_profiler.py": {
+      "sha256": "eb380a9a7f3f15d0834417e9ab22fe13fadd1306ddf8cb03332ab949d0e745eb",
+      "size_bytes": 5719
+    },
+    "app/schema/schema_extractor.py": {
+      "sha256": "d295e2693fa27e91270805da7874ea5047158031bfebb24146fc7e492c345dec",
+      "size_bytes": 2706
+    },
+    "app/security/audit_log.py": {
+      "sha256": "1bc9cabcbe7c71ff659bacc6635fd3bddf7b6868230295d208a3c693076eee78",
+      "size_bytes": 2729
+    },
+    "app/security/db_privileges.py": {
+      "sha256": "9dd784249c0014511e0c30dd3be0d430e61ce5649f6c1e3d1aa316db88973f77",
+      "size_bytes": 7513
+    },
+    "app/security/errors.py": {
+      "sha256": "2b1385e5914391ddf5c2fcc14bc63abface9e330f8beeb0ed4e2d50d24c1e5f4",
+      "size_bytes": 524
+    },
+    "app/security/pii.py": {
+      "sha256": "7deede9a71a7f6057b3566c8f7ad6d54dd4060aea4b6c7ecbaf13fbe2089e181",
+      "size_bytes": 8100
+    },
+    "app/sql_engine/dialect.py": {
+      "sha256": "744ca2b02e0833d9bde009a04427239ccba984b400755a9abe5dc2e8c8420416",
+      "size_bytes": 1762
+    },
+    "app/sql_engine/sql_executor.py": {
+      "sha256": "a8efccf4d84f1e6cd06c3b50212506b212605077f70b285cfb84917ec5f8319c",
+      "size_bytes": 7349
+    },
+    "app/sql_engine/sql_validator.py": {
+      "sha256": "236a9bc8b87d2f39b19d6343ec9b6b9e2ce8e69555df9309293bb59e68528a60",
+      "size_bytes": 10270
+    },
+    "evaluation/audits/phase1_baseline_eval_v2.json": {
+      "sha256": "be23f471af94b62e644fbe7fdf549c8bd8549e76b8eb87cd945ed4ba2dd96258",
+      "size_bytes": 1497368
+    },
+    "evaluation/audits/phase1_gold_audit.json": {
+      "sha256": "3426e78b25e129b6e2428b04047ad20f35e5847dcbf9f050dfcba65ad6b2d4a9",
+      "size_bytes": 30403
+    },
+    "evaluation/baselines/phase0_baseline_executions.json": {
+      "sha256": "453e54ed5a2dd3f3265438c0b1f04b09ebc27ac3ab7cc37e3d117432d61c1dbe",
+      "size_bytes": 1387000
+    },
+    "evaluation/baselines/phase0_baseline_manifest.json": {
+      "sha256": "eed9ed8e5faebeabf52120f2667de62a5e5b72d49e52ebfe439143a8a52e8a73",
+      "size_bytes": 38110
+    },
+    "evaluation/benchmark_results.json": {
+      "sha256": "e7078421cfab8fe0721c20ca62430e129741f07b2185be04814356e5deed7ebe",
+      "size_bytes": 10021
+    },
+    "evaluation/benchmark_runner.py": {
+      "sha256": "58323f8c9e6934333a01b2c57f82421c0853c0810b16fec379db64b73bee0553",
+      "size_bytes": 7737
+    },
+    "evaluation/company_final_test_questions.json": {
+      "sha256": "aa7c3dbaef01126a7ecc152c79d22378f925f9b1e8a4d589c5475c24bd35a0b5",
+      "size_bytes": 9374
+    },
+    "evaluation/company_final_test_results.json": {
+      "sha256": "a7ee443540036898f5abfa96ee93a80e920c02eb3b527cf5f634da52b2490715",
+      "size_bytes": 31935
+    },
+    "evaluation/company_questions.json": {
+      "sha256": "9cb3af919625ca7454219ae73de4008805df0d8ff64a739caf8c34db5c334281",
+      "size_bytes": 2503
+    },
+    "evaluation/company_vaildation_questions.json": {
+      "sha256": "e943b201e2f4446796b82b46c46a19bf4125fd2fd5397b28f8807fceba6f5f2d",
+      "size_bytes": 4583
+    },
+    "evaluation/cross_dataset.py": {
+      "sha256": "6553ce2d577c29c0844e3b9b91b116404e7fd6186840aeb5f8a73a2fddd1c26a",
+      "size_bytes": 9693
+    },
+    "evaluation/dataset_cli.py": {
+      "sha256": "44a900187683a52fd6113a78788b060ce0342d66ae17b4211d99d26765962b11",
+      "size_bytes": 7409
+    },
+    "evaluation/dataset_loader.py": {
+      "sha256": "4339c522b093ca2c63b86426b76213579ae2aa3d74849699a7476830f8840b15",
+      "size_bytes": 972
+    },
+    "evaluation/dataset_registry.py": {
+      "sha256": "d5b22c753e22847d77f9a0204639496cd0d3245b2c267627d0a80eb017716220",
+      "size_bytes": 13781
+    },
+    "evaluation/datasets/company_dev_metadata.json": {
+      "sha256": "7d19f4dda19b8ae3194508c7c7ec84a6289bf69802bc374bf14559fdb25652ca",
+      "size_bytes": 8169
+    },
+    "evaluation/datasets/company_final_test_metadata.json": {
+      "sha256": "f6d6af832aff436d3d4dd38117e825c964fa3134f08a99bdce4f3473e0074e1f",
+      "size_bytes": 19056
+    },
+    "evaluation/datasets/company_validation_metadata.json": {
+      "sha256": "e615ba958b2c5159a6326e8b0f0dc1811f5c001872bfe676029fc29a900921bd",
+      "size_bytes": 6790
+    },
+    "evaluation/datasets/manifest.json": {
+      "sha256": "48eb2943717a7d415097904f7db816d538b3dc4dee61ab8296266c7ca9b8dfa1",
+      "size_bytes": 5032
+    },
+    "evaluation/evaluator.py": {
+      "sha256": "4ccde06fd34f5c5ac7ba196733d15e033bbf50b8928d7cd15ffc4142724cf991",
+      "size_bytes": 2431
+    },
+    "evaluation/evaluator_v2.py": {
+      "sha256": "c94adc036a62a55e238c3e57a86bbbe0f571df13ffbc977e2ae9e3b35e547e84",
+      "size_bytes": 13606
+    },
+    "evaluation/failure_analyzer.py": {
+      "sha256": "282f597070543d476a8273b71b43528ddeec0a06b2fcf67d0a4c999031ad81b4",
+      "size_bytes": 26447
+    },
+    "evaluation/gold_audit.py": {
+      "sha256": "e8a1a45a485f96aa93a633d0ee5eb27e21974f719370296dd809d45776d0b555",
+      "size_bytes": 17137
+    },
+    "evaluation/metrics.py": {
+      "sha256": "f862feb5cb1e35e674ab4f06d834e8191afa73af57be95293f8ba53c23096a65",
+      "size_bytes": 16160
+    },
+    "evaluation/recovery_evaluator.py": {
+      "sha256": "3f0b37272c2dcdce099af9d642dd03d1fedf23c496dd33cf300c1a08b939d568",
+      "size_bytes": 6572
+    },
+    "evaluation/recovery_results.json": {
+      "sha256": "d540aec3804602e23fea05cdcf5304d0f37c722aa7799184140c56417ed2b244",
+      "size_bytes": 8363
+    },
+    "evaluation/reproducibility.py": {
+      "sha256": "f4b8c12e608c1dfad37ea584b1a375c90584a07b3598713e63aa9d9929025e13",
+      "size_bytes": 8250
+    },
+    "evaluation/schemas/raw_result.schema.json": {
+      "sha256": "e2692cc25bd2acbba17f8d1b727591ec92cee1e5c0ebd72278e0414d1eee8890",
+      "size_bytes": 20785
+    },
+    "evaluation/schemas.py": {
+      "sha256": "7f80d18b99ac51f4e1d7b3e58401b42995415cb6c0f577dd6a3feb445ebb7866",
+      "size_bytes": 5212
+    },
+    "evaluation/test_bird_evidence.py": {
+      "sha256": "6f414f9610b61bf4789d4638ca77ff52ffa8ab8dc23e84d1f1511b5f4ed64c32",
+      "size_bytes": 1364
+    },
+    "database/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    "database/security/setup_readonly_role.sql": {
+      "sha256": "3ba24dabafe39d4bc37c9aa2d104246ac16398e2d923c5c22e48056bedd176c8",
+      "size_bytes": 3398
+    },
+    "database/synthetic_data/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    "database/synthetic_data/generate_data.py": {
+      "sha256": "618691407ab4d4846970e23369308af6ce25f2e012355f9e0b802b11f203f1fc",
+      "size_bytes": 6589
+    },
+    "database/synthetic_data/models.py": {
+      "sha256": "553d53a55fdbec0d5511d1ca1dd0ca516ed62cb875eb0b6e077935ba0befc808",
+      "size_bytes": 2936
+    },
+    "database/test_databases.py": {
+      "sha256": "52c7e1e33b676a5678b2c7ecf60301ba83968e64b62223c8e77d551d754fc3a2",
+      "size_bytes": 1149
+    },
+    "database/test_postgres.py": {
+      "sha256": "34d14d3306e888f2dd74dd548d28a231669fa302e261a129a4917eff33afb7d3",
+      "size_bytes": 844
+    },
+    "database/test_schema_extractor.py": {
+      "sha256": "cdb0556f879875070664c272588e8d93752c6da8592c6cec72828db8991a4bab",
+      "size_bytes": 606
+    },
+    "database/test_sqlite.py": {
+      "sha256": "ff69d85becfc7e831b904f3d916dd15b4dff7ca59310759b071f6271861088de",
+      "size_bytes": 304
+    },
+    "src/text_sql/__init__.py": {
+      "sha256": "db6831b8bcae104823624feed54ee936b785a382a7a046309bfaf4ca961b5179",
+      "size_bytes": 54
+    },
+    "docs/INCIDENT_RESPONSE.md": {
+      "sha256": "bd25d3602d7963bea2ab7666bc1b1a15718cb5dcd3763e4b7eddbad2d4b190e4",
+      "size_bytes": 1819
+    },
+    "docs/SECURITY_REVIEW.md": {
+      "sha256": "65c13782f2216ce260e51e746d7d65fc625f3a5d8cacc49f9fc08befd305ffca",
+      "size_bytes": 3019
+    },
+    "pyproject.toml": {
+      "sha256": "1791d4520e64b7f8f6fba21ceca6e9a82c9101c1a2ab31f0902cdcfe24c53d2f",
+      "size_bytes": 619
+    },
+    "uv.lock": {
+      "sha256": "5acfcfcd6e0ce2b71da5f8f5104eb0018ef67a7c5220b6d2a36841a2bdf68eeb",
+      "size_bytes": 71076
+    }
+  }
+}

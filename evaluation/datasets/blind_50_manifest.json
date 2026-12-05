@@ -1,0 +1,59 @@
+{
+  "version": 2,
+  "suites": {
+    "blind_50": ["spider_blind", "bird_blind", "company_blind"]
+  },
+  "datasets": {
+    "spider_blind": {
+      "adapter": "sqlite_directory",
+      "format": "generic",
+      "source": "spider_blind",
+      "dialect": "sqlite",
+      "available": true,
+      "questions_path": "evaluation/datasets/blind_50_spider.json",
+      "metadata_path": "evaluation/datasets/blind_50_spider_metadata.json",
+      "db_root": "database/sqlite/spider/database",
+      "db_file": "{db_id}/{db_id}.sqlite",
+      "question_field": "question",
+      "gold_field": "gold_sql",
+      "db_id_field": "db_id",
+      "id_field": "id",
+      "evidence_field": "evidence",
+      "gold_provenance": {"benchmark": "Blind 50 Spider", "split": "blind_holdout"}
+    },
+    "bird_blind": {
+      "adapter": "sqlite_directory",
+      "format": "generic",
+      "source": "bird_blind",
+      "dialect": "sqlite",
+      "available": true,
+      "questions_path": "evaluation/datasets/blind_50_bird.json",
+      "metadata_path": "evaluation/datasets/blind_50_bird_metadata.json",
+      "db_root": "database/sqlite/bird/dev_databases",
+      "db_file": "{db_id}/{db_id}.sqlite",
+      "question_field": "question",
+      "gold_field": "gold_sql",
+      "db_id_field": "db_id",
+      "id_field": "id",
+      "evidence_field": "evidence",
+      "gold_provenance": {"benchmark": "Blind 50 BIRD", "split": "blind_holdout"}
+    },
+    "company_blind": {
+      "adapter": "postgres_env",
+      "format": "generic",
+      "source": "company_blind",
+      "dialect": "postgres",
+      "available": true,
+      "questions_path": "evaluation/datasets/blind_50_company.json",
+      "metadata_path": "evaluation/datasets/blind_50_company_metadata.json",
+      "database_url_env": "DATABASE_URL",
+      "readonly_database_url_env": "READONLY_DATABASE_URL",
+      "db_id": "m4_company",
+      "question_field": "question",
+      "gold_field": "gold_sql",
+      "id_field": "id",
+      "evidence_field": "evidence",
+      "gold_provenance": {"benchmark": "Blind 50 Company DB", "split": "blind_holdout"}
+    }
+  }
+}

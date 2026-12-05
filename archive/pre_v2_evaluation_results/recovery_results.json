@@ -1,0 +1,177 @@
+{
+    "provider": "ollama",
+    "total_questions": 15,
+    "initial_accuracy": 53.33,
+    "final_accuracy": 60.0,
+    "successful_repairs": 1,
+    "repair_rate": 14.29,
+    "total_retries": 4,
+    "average_retries": 0.27,
+    "results": [
+        {
+            "question": "How many singers do we have?",
+            "source": "spider",
+            "provider": "ollama",
+            "initial_correct": true,
+            "final_correct": true,
+            "retries_used": 0,
+            "repaired": false,
+            "generated_sql": "SELECT COUNT(*) FROM singer;",
+            "error": null
+        },
+        {
+            "question": "What is the total number of singers?",
+            "source": "spider",
+            "provider": "ollama",
+            "initial_correct": true,
+            "final_correct": true,
+            "retries_used": 0,
+            "repaired": false,
+            "generated_sql": "SELECT COUNT(Singer_ID) AS Total_Singers\nFROM singer;",
+            "error": null
+        },
+        {
+            "question": "Show name, country, age for all singers ordered by age from the oldest to the youngest.",
+            "source": "spider",
+            "provider": "ollama",
+            "initial_correct": true,
+            "final_correct": true,
+            "retries_used": 0,
+            "repaired": false,
+            "generated_sql": "SELECT Name, Country, Age \nFROM singer \nORDER BY Age DESC",
+            "error": null
+        },
+        {
+            "question": "What are the names, countries, and ages for every singer in descending order of age?",
+            "source": "spider",
+            "provider": "ollama",
+            "initial_correct": true,
+            "final_correct": true,
+            "retries_used": 0,
+            "repaired": false,
+            "generated_sql": "SELECT Name, Country, Age \nFROM singer \nORDER BY Age DESC",
+            "error": null
+        },
+        {
+            "question": "What is the average, minimum, and maximum age of all singers from France?",
+            "source": "spider",
+            "provider": "ollama",
+            "initial_correct": false,
+            "final_correct": true,
+            "retries_used": 1,
+            "repaired": true,
+            "generated_sql": "SELECT AVG(T1.Age) AS Average_Age, MIN(T1.Age) AS Minimum_Age, MAX(T1.Age) AS Maximum_Age \nFROM singer AS T1 \nWHERE T1.Country = 'France'",
+            "error": "(sqlite3.OperationalError) no such table: country\n[SQL: SELECT AVG(t1.Age) AS Average_Age, MIN(t1.Age) AS Minimum_Age, MAX(t1.Age) AS Maximum_Age FROM singer AS t1 JOIN country AS t2 ON t1.Country = t2.Country_ID WHERE t2.Name = 'France']\n(Background on this error at: https://sqlalche.me/e/21/e3q8)"
+        },
+        {
+            "question": "What is the ratio of customers who pay in EUR against customers who pay in CZK?",
+            "source": "bird",
+            "provider": "ollama",
+            "initial_correct": false,
+            "final_correct": false,
+            "retries_used": 0,
+            "repaired": false,
+            "generated_sql": "SELECT \n    SUM(CASE WHEN Currency = 'EUR' THEN 1 ELSE 0 END) / COUNT(*) AS euro_ratio,\n    SUM(CASE WHEN Currency = 'CZK' THEN 1 ELSE 0 END) / COUNT(*) AS czk_ratio\nFROM customers;",
+            "error": null
+        },
+        {
+            "question": "In 2012, who had the least consumption in LAM?",
+            "source": "bird",
+            "provider": "ollama",
+            "initial_correct": false,
+            "final_correct": false,
+            "retries_used": 0,
+            "repaired": false,
+            "generated_sql": "SELECT c.CustomerID, c.Segment\nFROM customers c\nJOIN yearmonth ym ON c.CustomerID = ym.CustomerID\nWHERE ym.Date LIKE '2012-%'\nGROUP BY c.CustomerID, c.Segment\nORDER BY SUM(ym.Consumption) ASC\nLIMIT 1;",
+            "error": null
+        },
+        {
+            "question": "What was the average monthly consumption of customers in SME for the year 2013?",
+            "source": "bird",
+            "provider": "ollama",
+            "initial_correct": false,
+            "final_correct": false,
+            "retries_used": 0,
+            "repaired": false,
+            "generated_sql": "SELECT AVG(consumption) AS average_monthly_consumption\nFROM yearmonth\nWHERE Date LIKE '2013-%' AND CustomerID IN (SELECT CustomerID FROM customers WHERE Segment = 'SME');",
+            "error": null
+        },
+        {
+            "question": "What was the difference in gas consumption between CZK-paying customers and EUR-paying customers in 2012?",
+            "source": "bird",
+            "provider": "ollama",
+            "initial_correct": false,
+            "final_correct": false,
+            "retries_used": 3,
+            "repaired": false,
+            "generated_sql": "SELECT SUM(CASE WHEN t.Currency = 'CZK' THEN y.Consumption ELSE 0 END) - SUM(CASE WHEN t.Currency = 'EUR' THEN y.Consumption ELSE 0 END) AS Consumption_Difference \nFROM transactions_1k AS t \nJOIN yearmonth AS y ON t.CustomerID = y.CustomerID \nWHERE strftime('%Y', y.Date) = '2012'",
+            "error": "(sqlite3.OperationalError) no such column: t.Currency\n[SQL: SELECT SUM(CASE WHEN t.Currency = 'CZK' THEN y.Consumption ELSE 0 END) - SUM(CASE WHEN t.Currency = 'EUR' THEN y.Consumption ELSE 0 END) AS Consumption_Difference FROM transactions_1k AS t JOIN yearmonth AS y ON t.CustomerID = y.CustomerID WHERE STRFTIME('%Y', y.Date) = '2012']\n(Background on this error at: https://sqlalche.me/e/21/e3q8)"
+        },
+        {
+            "question": "Which year recorded the most consumption of gas paid in CZK?",
+            "source": "bird",
+            "provider": "ollama",
+            "initial_correct": false,
+            "final_correct": false,
+            "retries_used": 0,
+            "repaired": false,
+            "generated_sql": "SELECT ym.Date\nFROM yearmonth ym\nJOIN customers c ON ym.CustomerID = c.CustomerID\nJOIN transactions_1k t ON ym.CustomerID = t.CustomerID AND ym.Date = t.Date\nWHERE c.Currency = 'CZK'\nGROUP BY ym.Date\nORDER BY SUM(t.Amount) DESC\nLIMIT 1;",
+            "error": null
+        },
+        {
+            "question": "Show all employees.",
+            "source": "company",
+            "provider": "ollama",
+            "initial_correct": true,
+            "final_correct": true,
+            "retries_used": 0,
+            "repaired": false,
+            "generated_sql": "SELECT *\nFROM employees;",
+            "error": null
+        },
+        {
+            "question": "Show the first and last names of all employees.",
+            "source": "company",
+            "provider": "ollama",
+            "initial_correct": true,
+            "final_correct": true,
+            "retries_used": 0,
+            "repaired": false,
+            "generated_sql": "SELECT first_name, last_name\nFROM employees;",
+            "error": null
+        },
+        {
+            "question": "Show all departments.",
+            "source": "company",
+            "provider": "ollama",
+            "initial_correct": true,
+            "final_correct": true,
+            "retries_used": 0,
+            "repaired": false,
+            "generated_sql": "SELECT * FROM departments;",
+            "error": null
+        },
+        {
+            "question": "Find employees with their department names.",
+            "source": "company",
+            "provider": "ollama",
+            "initial_correct": true,
+            "final_correct": true,
+            "retries_used": 0,
+            "repaired": false,
+            "generated_sql": "SELECT employees.first_name, employees.last_name, departments.department_name\nFROM employees\nJOIN departments ON employees.department_id = departments.department_id;",
+            "error": null
+        },
+        {
+            "question": "Show employees hired after January 1, 2024.",
+            "source": "company",
+            "provider": "ollama",
+            "initial_correct": false,
+            "final_correct": false,
+            "retries_used": 0,
+            "repaired": false,
+            "generated_sql": "SELECT first_name, last_name\nFROM employees\nWHERE hire_date > '2024-01-01';",
+            "error": null
+        }
+    ]
+}

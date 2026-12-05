@@ -1,0 +1,734 @@
+{
+  "verified_at_utc": "2026-12-05T14:16:31.307925+00:00",
+  "total_questions": 50,
+  "sqlite_db_sha256": {
+    "activity_1": "9e32fff45bbcf0d0f4304bf646d52c651063f3c128d974d72cb751d5cf105c83",
+    "aircraft": "2b92973e99d8348a324e318fd4d62645ebe428e7346b51277e78385d1ad3b1ef",
+    "allergy_1": "d3ce73d649463526f6f6b04f457f40a778c8c192b8451cc2837437dc7a18a207",
+    "apartment_rentals": "42121c39f5132a9df8eea63ff01d4cdb446144e020079c073a58a949f9d40e34",
+    "architecture": "ea405f3511d01a3f7d688fbec2b214b7fb82ed9f5795f424a0e1a655f704d406",
+    "baseball_1": "cbeb49298ffc84465f7a27f3477fe73e05a2ced8d4c3c972d20d75c25820f29b",
+    "bike_1": "f5ae0e24e3a9d860a38ec6256828e3b9e37691c80931ef554adc202f8eb2950c",
+    "book_2": "8b0bffbf8805809461b29573dc55782d810cc688af526e28088b299326d72407",
+    "candidate_poll": "7df58984f9d9796538716294ba0dda9f48a4a54907f03a3859285aa4b5cf8dc5",
+    "cinema": "9fbcc850e33d813a792417291ddfb1cebc4a31716621284ed28ef53df360a14e",
+    "college_2": "cb729920ad0b7f06d38a12f6f678307964acc7d3417af83d98c519c65c90d386",
+    "company_1": "a58f492277a8b1bfa575746ac8b06dcbaed059c2a24ba6eb6090debc8b6c892f",
+    "customer_complaints": "495dbacbcd3ea5afb6c659a99cc10ef524213b66f692a8803942924d93bdb4a9",
+    "department_store": "48cd35afc5b1b2eb9c10817ef20e5ce77f607d5cf27d8aeff6171446f2b904a2",
+    "e_learning": "dc06b485f9e041c8af060593fb31746ad1f97b07543ca69a94560dd6c89f3d1b",
+    "film_rank": "05689a15fc7baa119ae9b1ce3a977affb9d86ba20f06aa6384e429071c09ef1d",
+    "flight_1": "1b2414f44c04f84bbe30b4dee2eac4c0f24eb39829d694a40e779e8eb069cd01",
+    "hospital_1": "9814885b9c315749a4b57d4532e489260640eb79daf3f06b8de465aa27416dd1",
+    "inn_1": "96c5f2c08f90a0c378960e320c53d74ddcf8b40e4d75c831a689547b7ecc2569",
+    "school_finance": "356307e93454a7a68823b3d064caaabaa1c9825b73427e326de72d6242c2990f",
+    "california_schools": "c0903eec662e63068fd1d14403d3d6c1d473287fc10c4356333ea58f878db983",
+    "card_games": "c98bdb57fe7474da798b407785544b9af0daaad5d61fd21e2a73309493bc1227",
+    "codebase_community": "92101be6d2a9f6adceea59d38f6d1c556087f9eea1432432a21268cb1348036d",
+    "debit_card_specializing": "b3d149ad05746dbbe5116e229e17e18f09c39db43cf117d9ef3441753608b691",
+    "european_football_2": "f72f5c9b990371417288a67b27a02e601ef904d45525c2c9f7931fb01001c536",
+    "financial": "d15d89cdb068a202b6f2b99342af44dffc1d52545b39ceaf62efdc0ba570101e",
+    "formula_1": "79770caf966707e35516fa566e24b40ae515c74ec1ec4631235245645b87b24d",
+    "student_club": "eb89bcfe97eefa386a27904ec5aa15159811a7eac894ec659a36e48fa9f76b77",
+    "superhero": "75e94a2c3236ee3bb2c01fb97a1c4b4c1c269bcefd4eab1d04be323d2d0825b1",
+    "thrombosis_prediction": "87583183c3dc472fba04de702965560a9d7c0a548836613f242317e0eeb83f00",
+    "toxicology": "35ef27ae6bdfda530e125ed369666ac0abb8bc8c0bcc0ad09407f547ecb61a93"
+  },
+  "gold_snapshots": {
+    "blind_spider_001": {
+      "dataset": "spider_blind",
+      "db_id": "activity_1",
+      "dialect": "sqlite",
+      "columns": [
+        "FacID",
+        "Fname",
+        "Lname",
+        "Rank"
+      ],
+      "row_count": 7,
+      "unmasked_rows_sha256": "ce262c2cfd7ee46f58f308c4ea56c824f7d8bfd9cdd4a17d53aba0b10e760978",
+      "masked_rows_sha256": "ce262c2cfd7ee46f58f308c4ea56c824f7d8bfd9cdd4a17d53aba0b10e760978",
+      "pii_masked_columns": []
+    },
+    "blind_spider_002": {
+      "dataset": "spider_blind",
+      "db_id": "aircraft",
+      "dialect": "sqlite",
+      "columns": [
+        "Aircraft_ID",
+        "Aircraft",
+        "win_count"
+      ],
+      "row_count": 5,
+      "unmasked_rows_sha256": "3da6ae7c68e76719b24f025853acdd743015678666297db30405b3d441848874",
+      "masked_rows_sha256": "3da6ae7c68e76719b24f025853acdd743015678666297db30405b3d441848874",
+      "pii_masked_columns": []
+    },
+    "blind_spider_003": {
+      "dataset": "spider_blind",
+      "db_id": "allergy_1",
+      "dialect": "sqlite",
+      "columns": [
+        "StuID",
+        "Fname",
+        "LName"
+      ],
+      "row_count": 5,
+      "unmasked_rows_sha256": "87885eb390c3812b140d00931c3e1d4d6f461b436beffbcc4937a5ce532acdbd",
+      "masked_rows_sha256": "87885eb390c3812b140d00931c3e1d4d6f461b436beffbcc4937a5ce532acdbd",
+      "pii_masked_columns": []
+    },
+    "blind_spider_004": {
+      "dataset": "spider_blind",
+      "db_id": "apartment_rentals",
+      "dialect": "sqlite",
+      "columns": [
+        "booking_status_code",
+        "booking_count"
+      ],
+      "row_count": 2,
+      "unmasked_rows_sha256": "d4a22ae9594172a185be692423334eb0fe0f2828a4fcd0d48a91bcc7d3e103fe",
+      "masked_rows_sha256": "d4a22ae9594172a185be692423334eb0fe0f2828a4fcd0d48a91bcc7d3e103fe",
+      "pii_masked_columns": []
+    },
+    "blind_spider_005": {
+      "dataset": "spider_blind",
+      "db_id": "architecture",
+      "dialect": "sqlite",
+      "columns": [
+        "id",
+        "name",
+        "bridge_count"
+      ],
+      "row_count": 3,
+      "unmasked_rows_sha256": "7b38f5051a3b0c698b3ae917e26b6f646958d6c032f8d2d680252ea3e633fc0d",
+      "masked_rows_sha256": "7b38f5051a3b0c698b3ae917e26b6f646958d6c032f8d2d680252ea3e633fc0d",
+      "pii_masked_columns": []
+    },
+    "blind_spider_006": {
+      "dataset": "spider_blind",
+      "db_id": "baseball_1",
+      "dialect": "sqlite",
+      "columns": [
+        "year",
+        "total_hr"
+      ],
+      "row_count": 3,
+      "unmasked_rows_sha256": "8b4ec5800c1ff94be9dbec97cba5fc89e6922e64cfad1f6652e29c52de16eb18",
+      "masked_rows_sha256": "8b4ec5800c1ff94be9dbec97cba5fc89e6922e64cfad1f6652e29c52de16eb18",
+      "pii_masked_columns": []
+    },
+    "blind_spider_007": {
+      "dataset": "spider_blind",
+      "db_id": "bike_1",
+      "dialect": "sqlite",
+      "columns": [
+        "subscription_type",
+        "avg_duration",
+        "trip_count"
+      ],
+      "row_count": 2,
+      "unmasked_rows_sha256": "02b85c195b558c21103093a62a422eeb1e6e3a8e9573ab9427d29c6191f74691",
+      "masked_rows_sha256": "02b85c195b558c21103093a62a422eeb1e6e3a8e9573ab9427d29c6191f74691",
+      "pii_masked_columns": []
+    },
+    "blind_spider_008": {
+      "dataset": "spider_blind",
+      "db_id": "book_2",
+      "dialect": "sqlite",
+      "columns": [
+        "Book_ID",
+        "Title",
+        "Issues"
+      ],
+      "row_count": 5,
+      "unmasked_rows_sha256": "1919187b266d03f60713c171fc73f3fcf0dd2e8506c97a5d864f72acbf04d606",
+      "masked_rows_sha256": "1919187b266d03f60713c171fc73f3fcf0dd2e8506c97a5d864f72acbf04d606",
+      "pii_masked_columns": []
+    },
+    "blind_spider_009": {
+      "dataset": "spider_blind",
+      "db_id": "candidate_poll",
+      "dialect": "sqlite",
+      "columns": [
+        "People_ID",
+        "Name",
+        "avg_support_rate"
+      ],
+      "row_count": 2,
+      "unmasked_rows_sha256": "bc84f8fb96acd01707a07d9de7ba3f4b171cc0b08c885aa1e3902fe1852d6b66",
+      "masked_rows_sha256": "bc84f8fb96acd01707a07d9de7ba3f4b171cc0b08c885aa1e3902fe1852d6b66",
+      "pii_masked_columns": []
+    },
+    "blind_spider_010": {
+      "dataset": "spider_blind",
+      "db_id": "cinema",
+      "dialect": "sqlite",
+      "columns": [
+        "Cinema_ID",
+        "Name"
+      ],
+      "row_count": 5,
+      "unmasked_rows_sha256": "f474dc98488452ba5996269de8dfd72bdee4eeeef2fb4b54201d96d09b003ff6",
+      "masked_rows_sha256": "f474dc98488452ba5996269de8dfd72bdee4eeeef2fb4b54201d96d09b003ff6",
+      "pii_masked_columns": []
+    },
+    "blind_spider_011": {
+      "dataset": "spider_blind",
+      "db_id": "college_2",
+      "dialect": "sqlite",
+      "columns": [
+        "dept_name",
+        "ID",
+        "name",
+        "salary"
+      ],
+      "row_count": 17,
+      "unmasked_rows_sha256": "804524b20a4b1b12506cb973c9f52e7aeccf27fef72b82493ded73c76fa70ec9",
+      "masked_rows_sha256": "804524b20a4b1b12506cb973c9f52e7aeccf27fef72b82493ded73c76fa70ec9",
+      "pii_masked_columns": []
+    },
+    "blind_spider_012": {
+      "dataset": "spider_blind",
+      "db_id": "company_1",
+      "dialect": "sqlite",
+      "columns": [
+        "Dnumber",
+        "Dname",
+        "total_hours"
+      ],
+      "row_count": 3,
+      "unmasked_rows_sha256": "38d0798ef4a08b7a0462404f63f7fc9bd148189669bee2ffb063c775ee316460",
+      "masked_rows_sha256": "38d0798ef4a08b7a0462404f63f7fc9bd148189669bee2ffb063c775ee316460",
+      "pii_masked_columns": []
+    },
+    "blind_spider_013": {
+      "dataset": "spider_blind",
+      "db_id": "customer_complaints",
+      "dialect": "sqlite",
+      "columns": [
+        "product_category_code",
+        "complaint_count"
+      ],
+      "row_count": 3,
+      "unmasked_rows_sha256": "d961d0e8972426e90b5c8f34ebcf05f7d98f98709da479c74e6dac614aae24c5",
+      "masked_rows_sha256": "d961d0e8972426e90b5c8f34ebcf05f7d98f98709da479c74e6dac614aae24c5",
+      "pii_masked_columns": []
+    },
+    "blind_spider_014": {
+      "dataset": "spider_blind",
+      "db_id": "department_store",
+      "dialect": "sqlite",
+      "columns": [
+        "customer_id",
+        "customer_name",
+        "order_count"
+      ],
+      "row_count": 3,
+      "unmasked_rows_sha256": "baa61cae5eb2abcb684f8630819ca807424127564ccb13123f7ed3b54abe9dd2",
+      "masked_rows_sha256": "baa61cae5eb2abcb684f8630819ca807424127564ccb13123f7ed3b54abe9dd2",
+      "pii_masked_columns": []
+    },
+    "blind_spider_015": {
+      "dataset": "spider_blind",
+      "db_id": "e_learning",
+      "dialect": "sqlite",
+      "columns": [
+        "subject_id",
+        "subject_name",
+        "course_count"
+      ],
+      "row_count": 3,
+      "unmasked_rows_sha256": "76d97740f9955cca48c55157ca12f89338ba8078e61ec6ff228b6f632b681304",
+      "masked_rows_sha256": "76d97740f9955cca48c55157ca12f89338ba8078e61ec6ff228b6f632b681304",
+      "pii_masked_columns": []
+    },
+    "blind_spider_016": {
+      "dataset": "spider_blind",
+      "db_id": "film_rank",
+      "dialect": "sqlite",
+      "columns": [
+        "Film_ID",
+        "Title",
+        "Gross_in_dollar"
+      ],
+      "row_count": 1,
+      "unmasked_rows_sha256": "6e419d6b480dfbf8971a369890a17aa2e11e6c5699381286d9bfd4b8d2da0ca7",
+      "masked_rows_sha256": "6e419d6b480dfbf8971a369890a17aa2e11e6c5699381286d9bfd4b8d2da0ca7",
+      "pii_masked_columns": []
+    },
+    "blind_spider_017": {
+      "dataset": "spider_blind",
+      "db_id": "flight_1",
+      "dialect": "sqlite",
+      "columns": [
+        "eid",
+        "name",
+        "salary"
+      ],
+      "row_count": 8,
+      "unmasked_rows_sha256": "6d24a5992b67876aa76122012b91ef8f3d839ffa1eb7f3b3aac8fc58469a9a79",
+      "masked_rows_sha256": "6d24a5992b67876aa76122012b91ef8f3d839ffa1eb7f3b3aac8fc58469a9a79",
+      "pii_masked_columns": []
+    },
+    "blind_spider_018": {
+      "dataset": "spider_blind",
+      "db_id": "hospital_1",
+      "dialect": "sqlite",
+      "columns": [
+        "DepartmentID",
+        "Name",
+        "primary_physician_count"
+      ],
+      "row_count": 3,
+      "unmasked_rows_sha256": "53f6f44b3d2463bbe30e156202ff7a8da9a09918041a7befacefbf3a2ea8a068",
+      "masked_rows_sha256": "53f6f44b3d2463bbe30e156202ff7a8da9a09918041a7befacefbf3a2ea8a068",
+      "pii_masked_columns": []
+    },
+    "blind_spider_019": {
+      "dataset": "spider_blind",
+      "db_id": "inn_1",
+      "dialect": "sqlite",
+      "columns": [
+        "RoomId",
+        "roomName",
+        "bedType",
+        "reservation_count"
+      ],
+      "row_count": 3,
+      "unmasked_rows_sha256": "40306895c21959cb45920bd42aef176da9ff9efb1ed92e97eda8c2a15f198453",
+      "masked_rows_sha256": "40306895c21959cb45920bd42aef176da9ff9efb1ed92e97eda8c2a15f198453",
+      "pii_masked_columns": []
+    },
+    "blind_spider_020": {
+      "dataset": "spider_blind",
+      "db_id": "school_finance",
+      "dialect": "sqlite",
+      "columns": [
+        "School_id",
+        "School_name",
+        "total_endowment"
+      ],
+      "row_count": 8,
+      "unmasked_rows_sha256": "d1e134ce5250ff573bb5b7d56fbda892a2101d174e7f63597d2584c72ccec1f5",
+      "masked_rows_sha256": "d1e134ce5250ff573bb5b7d56fbda892a2101d174e7f63597d2584c72ccec1f5",
+      "pii_masked_columns": []
+    },
+    "blind_bird_001": {
+      "dataset": "bird_blind",
+      "db_id": "california_schools",
+      "dialect": "sqlite",
+      "columns": [
+        "active_charter_count"
+      ],
+      "row_count": 1,
+      "unmasked_rows_sha256": "74a2af7cad66667a559d31874387672e0f13ce17bb8fca80a5029c4b3a8c1eee",
+      "masked_rows_sha256": "74a2af7cad66667a559d31874387672e0f13ce17bb8fca80a5029c4b3a8c1eee",
+      "pii_masked_columns": []
+    },
+    "blind_bird_002": {
+      "dataset": "bird_blind",
+      "db_id": "california_schools",
+      "dialect": "sqlite",
+      "columns": [
+        "CDSCode",
+        "School",
+        "total_avg_sat"
+      ],
+      "row_count": 5,
+      "unmasked_rows_sha256": "af2def17599178fc5bfe1568a8efe5781d433c5148761afdf6e33470998639fc",
+      "masked_rows_sha256": "af2def17599178fc5bfe1568a8efe5781d433c5148761afdf6e33470998639fc",
+      "pii_masked_columns": []
+    },
+    "blind_bird_003": {
+      "dataset": "bird_blind",
+      "db_id": "card_games",
+      "dialect": "sqlite",
+      "columns": [
+        "borderColor",
+        "legal_card_count"
+      ],
+      "row_count": 4,
+      "unmasked_rows_sha256": "6d50a4f90ba0dfd07b886247916acb12385b472fd13189fe9b09ae1c8ad9d02d",
+      "masked_rows_sha256": "6d50a4f90ba0dfd07b886247916acb12385b472fd13189fe9b09ae1c8ad9d02d",
+      "pii_masked_columns": []
+    },
+    "blind_bird_004": {
+      "dataset": "bird_blind",
+      "db_id": "card_games",
+      "dialect": "sqlite",
+      "columns": [
+        "code",
+        "name",
+        "avg_cmc"
+      ],
+      "row_count": 3,
+      "unmasked_rows_sha256": "5463410fbcf783ca72a07c1ac415d3015e26dc9d83f1a06219907c1f2bdc515a",
+      "masked_rows_sha256": "5463410fbcf783ca72a07c1ac415d3015e26dc9d83f1a06219907c1f2bdc515a",
+      "pii_masked_columns": []
+    },
+    "blind_bird_005": {
+      "dataset": "bird_blind",
+      "db_id": "codebase_community",
+      "dialect": "sqlite",
+      "columns": [
+        "Id",
+        "DisplayName",
+        "badge_count"
+      ],
+      "row_count": 5,
+      "unmasked_rows_sha256": "20c3aa581b8f21158c2837acb5c4b88ecadaf3f24edb6bde6bce88da1fdaaa4d",
+      "masked_rows_sha256": "20c3aa581b8f21158c2837acb5c4b88ecadaf3f24edb6bde6bce88da1fdaaa4d",
+      "pii_masked_columns": []
+    },
+    "blind_bird_006": {
+      "dataset": "bird_blind",
+      "db_id": "codebase_community",
+      "dialect": "sqlite",
+      "columns": [
+        "accepted_pct"
+      ],
+      "row_count": 1,
+      "unmasked_rows_sha256": "db2132f7487d4bec21ee134f3c4ce524266226bc2320b8734dea37a82a803b90",
+      "masked_rows_sha256": "db2132f7487d4bec21ee134f3c4ce524266226bc2320b8734dea37a82a803b90",
+      "pii_masked_columns": []
+    },
+    "blind_bird_007": {
+      "dataset": "bird_blind",
+      "db_id": "debit_card_specializing",
+      "dialect": "sqlite",
+      "columns": [
+        "Segment",
+        "total_consumption"
+      ],
+      "row_count": 3,
+      "unmasked_rows_sha256": "d01fc5c792c30849b254dfe3b885d92bb364c79e4e9ae86fe706fe821aa9d199",
+      "masked_rows_sha256": "d01fc5c792c30849b254dfe3b885d92bb364c79e4e9ae86fe706fe821aa9d199",
+      "pii_masked_columns": []
+    },
+    "blind_bird_008": {
+      "dataset": "bird_blind",
+      "db_id": "debit_card_specializing",
+      "dialect": "sqlite",
+      "columns": [
+        "Country",
+        "Segment",
+        "station_count"
+      ],
+      "row_count": 10,
+      "unmasked_rows_sha256": "77116add22413a130dfcb4ddc6602245492eea2ead01885491125b642a8e5695",
+      "masked_rows_sha256": "77116add22413a130dfcb4ddc6602245492eea2ead01885491125b642a8e5695",
+      "pii_masked_columns": []
+    },
+    "blind_bird_009": {
+      "dataset": "bird_blind",
+      "db_id": "european_football_2",
+      "dialect": "sqlite",
+      "columns": [
+        "country_name",
+        "match_count",
+        "total_home_goals"
+      ],
+      "row_count": 11,
+      "unmasked_rows_sha256": "f886c3d2bf456791590148adaa53bb5405d22e3d6f3aec04d703bd6860040041",
+      "masked_rows_sha256": "f886c3d2bf456791590148adaa53bb5405d22e3d6f3aec04d703bd6860040041",
+      "pii_masked_columns": []
+    },
+    "blind_bird_010": {
+      "dataset": "bird_blind",
+      "db_id": "european_football_2",
+      "dialect": "sqlite",
+      "columns": [
+        "team_api_id",
+        "team_long_name",
+        "total_away_goals"
+      ],
+      "row_count": 5,
+      "unmasked_rows_sha256": "76a7432b3f0d88b91780a1f9870f9069df46744f65744cf90ec75b0d6f161da7",
+      "masked_rows_sha256": "76a7432b3f0d88b91780a1f9870f9069df46744f65744cf90ec75b0d6f161da7",
+      "pii_masked_columns": []
+    },
+    "blind_bird_011": {
+      "dataset": "bird_blind",
+      "db_id": "financial",
+      "dialect": "sqlite",
+      "columns": [
+        "status",
+        "avg_amount",
+        "loan_count"
+      ],
+      "row_count": 4,
+      "unmasked_rows_sha256": "b5eea17c689d113b19c0d402858b7975ecab3c5f43aa37bb9a8b7288d7793d6e",
+      "masked_rows_sha256": "b5eea17c689d113b19c0d402858b7975ecab3c5f43aa37bb9a8b7288d7793d6e",
+      "pii_masked_columns": []
+    },
+    "blind_bird_012": {
+      "dataset": "bird_blind",
+      "db_id": "financial",
+      "dialect": "sqlite",
+      "columns": [
+        "region",
+        "account_count"
+      ],
+      "row_count": 8,
+      "unmasked_rows_sha256": "d9964a2dfa27ae662da81b86ff3305c43ceda1588dab2d8bebc6162d7d02b765",
+      "masked_rows_sha256": "d9964a2dfa27ae662da81b86ff3305c43ceda1588dab2d8bebc6162d7d02b765",
+      "pii_masked_columns": []
+    },
+    "blind_bird_013": {
+      "dataset": "bird_blind",
+      "db_id": "formula_1",
+      "dialect": "sqlite",
+      "columns": [
+        "constructorId",
+        "name",
+        "total_points"
+      ],
+      "row_count": 5,
+      "unmasked_rows_sha256": "77805c96fd9946510aefcf8d79dce11d39b8cba7b0b3925d01d425834d1ded2c",
+      "masked_rows_sha256": "77805c96fd9946510aefcf8d79dce11d39b8cba7b0b3925d01d425834d1ded2c",
+      "pii_masked_columns": []
+    },
+    "blind_bird_014": {
+      "dataset": "bird_blind",
+      "db_id": "formula_1",
+      "dialect": "sqlite",
+      "columns": [
+        "driverId",
+        "forename",
+        "surname",
+        "win_count"
+      ],
+      "row_count": 14,
+      "unmasked_rows_sha256": "84f6c064cc4db325077d6265f373e1a757f6192927bc48fd5be204b248cdcd82",
+      "masked_rows_sha256": "84f6c064cc4db325077d6265f373e1a757f6192927bc48fd5be204b248cdcd82",
+      "pii_masked_columns": []
+    },
+    "blind_bird_015": {
+      "dataset": "bird_blind",
+      "db_id": "student_club",
+      "dialect": "sqlite",
+      "columns": [
+        "category",
+        "total_budgeted",
+        "total_spent"
+      ],
+      "row_count": 5,
+      "unmasked_rows_sha256": "dc4a84ee2781446a30dd8c07bbfcb03e2db14cf591e47852539d52f3cfb39493",
+      "masked_rows_sha256": "dc4a84ee2781446a30dd8c07bbfcb03e2db14cf591e47852539d52f3cfb39493",
+      "pii_masked_columns": []
+    },
+    "blind_bird_016": {
+      "dataset": "bird_blind",
+      "db_id": "student_club",
+      "dialect": "sqlite",
+      "columns": [
+        "member_id",
+        "first_name",
+        "last_name",
+        "total_cost"
+      ],
+      "row_count": 3,
+      "unmasked_rows_sha256": "32236dc21dab9daba09eb1615c58b6c4884150f7b214017d537fb524a78dfd28",
+      "masked_rows_sha256": "32236dc21dab9daba09eb1615c58b6c4884150f7b214017d537fb524a78dfd28",
+      "pii_masked_columns": []
+    },
+    "blind_bird_017": {
+      "dataset": "bird_blind",
+      "db_id": "superhero",
+      "dialect": "sqlite",
+      "columns": [
+        "alignment",
+        "hero_count"
+      ],
+      "row_count": 4,
+      "unmasked_rows_sha256": "32d281debab13ef17ce0d978936a56caf37c75f9d141858bde4ac9f5c68ec58f",
+      "masked_rows_sha256": "32d281debab13ef17ce0d978936a56caf37c75f9d141858bde4ac9f5c68ec58f",
+      "pii_masked_columns": []
+    },
+    "blind_bird_018": {
+      "dataset": "bird_blind",
+      "db_id": "superhero",
+      "dialect": "sqlite",
+      "columns": [
+        "id",
+        "superhero_name",
+        "power_count"
+      ],
+      "row_count": 102,
+      "unmasked_rows_sha256": "0fed3136a337b0af1238b1771b88545cfc96f09c01a151639379c4f406fc453c",
+      "masked_rows_sha256": "0fed3136a337b0af1238b1771b88545cfc96f09c01a151639379c4f406fc453c",
+      "pii_masked_columns": []
+    },
+    "blind_bird_019": {
+      "dataset": "bird_blind",
+      "db_id": "thrombosis_prediction",
+      "dialect": "sqlite",
+      "columns": [
+        "SEX",
+        "patient_count"
+      ],
+      "row_count": 3,
+      "unmasked_rows_sha256": "fca57392d90f083545628e2545081deddf662bc3a5211be203d06ec3a04aeda3",
+      "masked_rows_sha256": "fca57392d90f083545628e2545081deddf662bc3a5211be203d06ec3a04aeda3",
+      "pii_masked_columns": []
+    },
+    "blind_bird_020": {
+      "dataset": "bird_blind",
+      "db_id": "toxicology",
+      "dialect": "sqlite",
+      "columns": [
+        "label",
+        "avg_atoms_per_molecule"
+      ],
+      "row_count": 2,
+      "unmasked_rows_sha256": "587ce3524ff3f021517451f881a834979a94f5ce6d9358a35436762d2daa648f",
+      "masked_rows_sha256": "587ce3524ff3f021517451f881a834979a94f5ce6d9358a35436762d2daa648f",
+      "pii_masked_columns": []
+    },
+    "blind_company_001": {
+      "dataset": "company_blind",
+      "db_id": "m4_company",
+      "dialect": "postgres",
+      "columns": [
+        "department_id",
+        "department_name",
+        "location"
+      ],
+      "row_count": 8,
+      "unmasked_rows_sha256": "c318043b577c039eefd91efcabc4bce4ddce720d639bc6e4dca127b9aafcdaf7",
+      "masked_rows_sha256": "c318043b577c039eefd91efcabc4bce4ddce720d639bc6e4dca127b9aafcdaf7",
+      "pii_masked_columns": []
+    },
+    "blind_company_002": {
+      "dataset": "company_blind",
+      "db_id": "m4_company",
+      "dialect": "postgres",
+      "columns": [
+        "customer_id",
+        "first_name",
+        "last_name",
+        "order_count"
+      ],
+      "row_count": 500,
+      "unmasked_rows_sha256": "87a1aa56cfc095d3bfd9995597a89d36206fc1322ee1781dffd0f87aaf9f7736",
+      "masked_rows_sha256": "87a1aa56cfc095d3bfd9995597a89d36206fc1322ee1781dffd0f87aaf9f7736",
+      "pii_masked_columns": []
+    },
+    "blind_company_003": {
+      "dataset": "company_blind",
+      "db_id": "m4_company",
+      "dialect": "postgres",
+      "columns": [
+        "success_pct"
+      ],
+      "row_count": 1,
+      "unmasked_rows_sha256": "3f57920620ab4d8fb6e5f895e894699d9b8be9af1a7aefd2506ee72eee0e63d2",
+      "masked_rows_sha256": "3f57920620ab4d8fb6e5f895e894699d9b8be9af1a7aefd2506ee72eee0e63d2",
+      "pii_masked_columns": []
+    },
+    "blind_company_004": {
+      "dataset": "company_blind",
+      "db_id": "m4_company",
+      "dialect": "postgres",
+      "columns": [
+        "payment_method",
+        "status",
+        "transaction_count",
+        "total_amount"
+      ],
+      "row_count": 12,
+      "unmasked_rows_sha256": "b923ea9194326a395dc14082f62859233f810b47242a77590ec64259050fceaf",
+      "masked_rows_sha256": "b923ea9194326a395dc14082f62859233f810b47242a77590ec64259050fceaf",
+      "pii_masked_columns": []
+    },
+    "blind_company_005": {
+      "dataset": "company_blind",
+      "db_id": "m4_company",
+      "dialect": "postgres",
+      "columns": [
+        "customer_id",
+        "first_name",
+        "last_name"
+      ],
+      "row_count": 152,
+      "unmasked_rows_sha256": "da252deea68ca06c153c739edd209b7c955dea0a0ad010ab08c6132c6cd56cdf",
+      "masked_rows_sha256": "da252deea68ca06c153c739edd209b7c955dea0a0ad010ab08c6132c6cd56cdf",
+      "pii_masked_columns": []
+    },
+    "blind_company_006": {
+      "dataset": "company_blind",
+      "db_id": "m4_company",
+      "dialect": "postgres",
+      "columns": [
+        "order_id",
+        "customer_id",
+        "total_amount"
+      ],
+      "row_count": 229,
+      "unmasked_rows_sha256": "9660aa93d1fb4e6067821a6ee3fb94aa93b03e1e00d11b6ef7431c74b58a864f",
+      "masked_rows_sha256": "9660aa93d1fb4e6067821a6ee3fb94aa93b03e1e00d11b6ef7431c74b58a864f",
+      "pii_masked_columns": []
+    },
+    "blind_company_007": {
+      "dataset": "company_blind",
+      "db_id": "m4_company",
+      "dialect": "postgres",
+      "columns": [
+        "transaction_month",
+        "total_amount"
+      ],
+      "row_count": 12,
+      "unmasked_rows_sha256": "14a73f22ab37fd8e59ba4abe082598bd7994273d7e1ba76ad4a92cc55c45666c",
+      "masked_rows_sha256": "14a73f22ab37fd8e59ba4abe082598bd7994273d7e1ba76ad4a92cc55c45666c",
+      "pii_masked_columns": []
+    },
+    "blind_company_008": {
+      "dataset": "company_blind",
+      "db_id": "m4_company",
+      "dialect": "postgres",
+      "columns": [
+        "department_name",
+        "employee_id",
+        "first_name",
+        "last_name",
+        "amount"
+      ],
+      "row_count": 16,
+      "unmasked_rows_sha256": "a375edbcb15019cbeb1708cae17e3e87173254e426c5b529f5c2e828b0795542",
+      "masked_rows_sha256": "a375edbcb15019cbeb1708cae17e3e87173254e426c5b529f5c2e828b0795542",
+      "pii_masked_columns": []
+    },
+    "blind_company_009": {
+      "dataset": "company_blind",
+      "db_id": "m4_company",
+      "dialect": "postgres",
+      "columns": [
+        "customer_id",
+        "first_name",
+        "last_name",
+        "completed_order_total"
+      ],
+      "row_count": 3,
+      "unmasked_rows_sha256": "4af6310bec65132e63bfabf83a83f3a3cfed18e915c88d795138aee8557471a0",
+      "masked_rows_sha256": "4af6310bec65132e63bfabf83a83f3a3cfed18e915c88d795138aee8557471a0",
+      "pii_masked_columns": []
+    },
+    "blind_company_010": {
+      "dataset": "company_blind",
+      "db_id": "m4_company",
+      "dialect": "postgres",
+      "columns": [
+        "employee_id",
+        "first_name",
+        "last_name",
+        "job_title"
+      ],
+      "row_count": 24,
+      "unmasked_rows_sha256": "7305da71f0c52dc577ab0beb0ef9d1cbbc9fed0aad367070ddd3f557df83b4b0",
+      "masked_rows_sha256": "7305da71f0c52dc577ab0beb0ef9d1cbbc9fed0aad367070ddd3f557df83b4b0",
+      "pii_masked_columns": []
+    }
+  },
+  "audit_summary": {}
+}
