@@ -274,9 +274,23 @@ EXPLICITLY_BLOCKED_FUNCTIONS = {
     "load_extension",
     "query_to_xml",
     "txid_current",
+    "sleep",
+    "benchmark",
+    "load_file",
+    "get_lock",
+    "release_lock",
+    "sys_exec",
+    "sys_eval",
 }
 
-BLOCKED_SCHEMAS = {"pg_catalog", "information_schema", "pg_toast"}
+BLOCKED_SCHEMAS = {
+    "pg_catalog",
+    "information_schema",
+    "pg_toast",
+    "mysql",
+    "performance_schema",
+    "sys",
+}
 
 
 def _function_name(function: exp.Func) -> str:

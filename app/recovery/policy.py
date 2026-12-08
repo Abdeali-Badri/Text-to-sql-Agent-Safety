@@ -14,6 +14,13 @@ NON_RETRYABLE_EXCEPTION_NAMES = {
     "ReadOnlySqlTransaction",
     "InsufficientPrivilege",
     "QueryCanceled",
+    "OllamaTimeoutError",
+    "TimeoutException",
+    "ReadTimeout",
+    "ConnectTimeout",
+    "WriteTimeout",
+    "PoolTimeout",
+    "TimeoutError",
 }
 
 NON_RETRYABLE_SUBSTRINGS = (
@@ -35,6 +42,13 @@ NON_RETRYABLE_SUBSTRINGS = (
     "statement timeout",
     "canceling statement due to statement timeout",
     "interrupted",
+    "ollama inference timeout",
+    "ollama llm request timed out",
+    "llm request timeout",
+    "llm timeout",
+    "request timed out",
+    "timed out",
+    "ollama_timeout_seconds",
 )
 
 
@@ -51,8 +65,7 @@ def is_retryable(error: Exception) -> bool:
     ):
         return False
 
-    name = type(error).__name__
-    if name in NON_RETRYABLE_EXCEPTION_NAMES:
+    if any(cls.__name__ in NON_RETRYABLE_EXCEPTION_NAMES for cls in type(error).__mro__):
         return False
 
     text = str(error).lower()

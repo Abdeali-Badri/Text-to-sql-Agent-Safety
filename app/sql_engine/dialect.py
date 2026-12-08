@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from urllib.parse import urlsplit, urlunsplit
+from sqlalchemy.engine import make_url
 
 from dotenv import load_dotenv
 
@@ -17,11 +17,13 @@ def detect_dialect(database_url: str) -> str:
 
     if not database_url:
         raise ValueError("Database URL cannot be empty")
-    lower = database_url.lower()
+    lower = str(database_url).lower()
     if lower.startswith("sqlite"):
         return "sqlite"
     if lower.startswith("postgresql") or lower.startswith("postgres"):
         return "postgres"
+    if lower.startswith("mysql"):
+        return "mysql"
     raise ValueError("Unsupported database dialect")
 
 
@@ -48,12 +50,6 @@ def mask_database_url(database_url: str) -> str:
     """Hide credentials before a URL is written to a report or log."""
 
     try:
-        parts = urlsplit(database_url)
-    except ValueError:
+        return make_url(database_url).render_as_string(hide_password=True)
+    except Exception:
         return "<invalid-url>"
-
-    if not parts.password:
-        return database_url
-
-    netloc = parts.netloc.replace(f":{parts.password}@", ":***@", 1)
-    return urlunsplit((parts.scheme, netloc, parts.path, parts.query, parts.fragment))

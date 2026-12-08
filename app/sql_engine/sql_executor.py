@@ -31,6 +31,26 @@ def _sqlite_engine(database_url: str, timeout: int):
     )
 
 
+def _create_readonly_engine(database_url: str, dialect: str, timeout: int):
+    if dialect == "sqlite":
+        return _sqlite_engine(database_url, timeout)
+    if dialect == "postgres":
+        return create_engine(
+            database_url,
+            connect_args={"connect_timeout": min(max(timeout, 1), 15)},
+        )
+    if dialect == "mysql":
+        return create_engine(
+            database_url,
+            connect_args={
+                "connect_timeout": min(max(timeout, 1), 15),
+                "read_timeout": max(timeout, 5),
+                "write_timeout": max(timeout, 5),
+            },
+        )
+    return create_engine(database_url)
+
+
 def _referenced_table_columns(engine, sql: str, dialect: str) -> dict[str, list[str]]:
     """Inspect columns for tables referenced by SELECT * when needed for PII denial."""
 
@@ -58,6 +78,7 @@ def execute_sql(
     actor: str = "system",
     role: str = "reader",
     audit_log_path: str | Path | None = None,
+    engine: Any = None,
 ) -> dict[str, Any]:
     """Validate and execute one read-only SQL query safely."""
 
@@ -93,11 +114,9 @@ def execute_sql(
         raise
 
     validated_sql = validation["sql"]
-    engine = (
-        _sqlite_engine(database_url, timeout)
-        if dialect == "sqlite"
-        else create_engine(database_url)
-    )
+    owns_engine = engine is None
+    if engine is None:
+        engine = _create_readonly_engine(database_url, dialect, timeout)
 
     progress_handler = None
     raw_connection = None
@@ -122,6 +141,16 @@ def execute_sql(
                 connection.execute(
                     text(f"SET LOCAL idle_in_transaction_session_timeout = {max(ms, 15000)}")
                 )
+            elif dialect == "mysql":
+                connection.execute(text("SET SESSION TRANSACTION READ ONLY"))
+                ms = int(timeout * 1000)
+                try:
+                    connection.execute(text(f"SET SESSION max_execution_time = {ms}"))
+                except Exception:
+                    try:
+                        connection.execute(text(f"SET SESSION max_statement_time = {float(timeout)}"))
+                    except Exception:
+                        pass
             else:
                 connection.exec_driver_sql("PRAGMA query_only = ON")
                 connection.exec_driver_sql(f"PRAGMA busy_timeout = {int(timeout * 1000)}")
@@ -208,4 +237,5 @@ def execute_sql(
                 raw_connection.set_progress_handler(None, 0)
             except Exception:
                 pass
-        engine.dispose()
+        if owns_engine:
+            engine.dispose()

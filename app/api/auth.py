@@ -37,6 +37,10 @@ class AuthStore:
             for raw_or_hash, info in initial_keys.items():
                 self.register_key(raw_or_hash, info)
 
+    def has_keys(self) -> bool:
+        """Return True when at least one API key has been registered."""
+        return bool(self._records_by_hash)
+
     def register_key(self, raw_key: str, info: dict[str, Any], *, already_hashed: bool = False) -> None:
         digest = raw_key if already_hashed else hash_api_key(raw_key)
         self._records_by_hash[digest] = Principal(

@@ -51,6 +51,9 @@ def detect_pattern(values):
 
 
 def _quote_ident(name: str, dialect: str) -> str:
+    if dialect == "mysql":
+        escaped = name.replace("`", "``")
+        return f"`{escaped}`"
     escaped = name.replace('"', '""')
     return f'"{escaped}"'
 
@@ -70,6 +73,8 @@ def profile_table(engine, table_name, schema=None, sample_rows=100, timeout=10, 
         if dialect == "postgresql":
             connection.execute(text("SET TRANSACTION READ ONLY"))
             connection.execute(text(f"SET LOCAL statement_timeout = {int(timeout * 1000)}"))
+        elif dialect == "mysql":
+            connection.execute(text("SET SESSION TRANSACTION READ ONLY"))
         elif dialect == "sqlite":
             connection.exec_driver_sql("PRAGMA query_only = ON")
         result = connection.execute(

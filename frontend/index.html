@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M4 – Text-to-SQL Agent Safety</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/shield-check.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">M4 Safety</span>
+          <span class="brand-subtitle">The Analyst That Fails Well</span>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="overview" type="button">
+          <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="playground" type="button">
+          <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="4 17 10 11 4 5"/>
+            <line x1="12" y1="19" x2="20" y2="19"/>
+          </svg>
+          <span>SQL Playground</span>
+        </button>
+        <button class="nav-item" data-view="history" type="button">
+          <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M12 7v5l4 2"/>
+          </svg>
+          <span>Query History</span>
+        </button>
+        <button class="nav-item" data-view="schema" type="button">
+          <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <ellipse cx="12" cy="5" rx="9" ry="3"/>
+            <path d="M3 5v14a9 3 0 0 0 18 0V5"/>
+            <path d="M3 12a9 3 0 0 0 18 0"/>
+          </svg>
+          <span>Database Schema</span>
+        </button>
+        <button class="nav-item" data-view="databases" type="button">
+          <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="3" width="20" height="8" rx="2" ry="2"/>
+            <rect x="2" y="13" width="20" height="8" rx="2" ry="2"/>
+            <line x1="6" y1="7" x2="6.01" y2="7"/>
+            <line x1="6" y1="17" x2="6.01" y2="17"/>
+          </svg>
+          <span>Database Management</span>
+        </button>
+        <button class="nav-item" data-view="security" type="button">
+          <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          <span>Security &amp; Audit</span>
+        </button>
+        <button class="nav-item" data-view="settings" type="button">
+          <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="policy-pill">
+          <span class="dot dot-accent"></span>
+          <span>Read-Only AST Guardrails</span>
+        </div>
+        <div id="sidebar-prompt-version" class="meta-caption">Prompt Contract v2.0.0</div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="icon-btn mobile-only" type="button" aria-label="Toggle navigation">
+            <span class="hamburger"></span>
+          </button>
+          <div>
+            <h1 id="page-title" class="page-title">Overview</h1>
+            <p id="page-subtitle" class="page-subtitle">Real-time operational metrics and security posture</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div id="backend-health-pill" class="status-pill status-neutral">
+            <span class="dot"></span>
+            <span id="backend-health-text">Checking API...</span>
+          </div>
+          <button id="global-refresh-btn" class="btn btn-secondary btn-sm" type="button">
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- OVERVIEW VIEW -->
+        <section id="view-overview" class="view active">
+          <div id="overview-error" class="alert alert-danger" hidden></div>
+
+          <div class="metrics-grid">
+            <article class="metric-card">
+              <div class="metric-head">
+                <span class="metric-label">Total Queries</span>
+                <span class="metric-icon metric-icon-accent" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                  </svg>
+                </span>
+              </div>
+              <div id="metric-total-queries" class="metric-value">--</div>
+              <div class="metric-foot">Recorded in backend audit log</div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-head">
+                <span class="metric-label">Successful Queries</span>
+                <span class="metric-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </span>
+              </div>
+              <div id="metric-successful-queries" class="metric-value">--</div>
+              <div id="metric-success-rate" class="metric-foot">Allowed &amp; executed</div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-head">
+                <span class="metric-label">Failed Queries</span>
+                <span class="metric-icon metric-icon-accent" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                  </svg>
+                </span>
+              </div>
+              <div id="metric-failed-queries" class="metric-value">--</div>
+              <div class="metric-foot">Execution or generation errors</div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-head">
+                <span class="metric-label">Blocked Queries</span>
+                <span class="metric-icon metric-icon-accent" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                  </svg>
+                </span>
+              </div>
+              <div id="metric-blocked-queries" class="metric-value">--</div>
+              <div class="metric-foot">Stopped by SQLGlot / PII / RBAC</div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-head">
+                <span class="metric-label">Average Execution Time</span>
+                <span class="metric-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                </span>
+              </div>
+              <div id="metric-avg-time" class="metric-value">--</div>
+              <div id="metric-session-p95" class="metric-foot">Across audited query events</div>
+            </article>
+          </div>
+
+          <div class="dashboard-split">
+            <article class="card">
+              <div class="card-header">
+                <h2>Execution Breakdown by Dialect</h2>
+                <span class="badge badge-neutral">Live Audit Data</span>
+              </div>
+              <div id="overview-dialect-breakdown" class="card-body">
+                <div class="empty-state">Loading dialect telemetry...</div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <h2>Runtime Controls &amp; Cost Telemetry</h2>
+                <span id="overview-lockdown-badge" class="badge badge-success">Operational</span>
+              </div>
+              <div id="overview-session-telemetry" class="card-body">
+                <div class="empty-state">Loading runtime telemetry...</div>
+              </div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>Quick Actions &amp; PII Masking Summary</h2>
+              <button id="overview-open-playground-btn" class="btn btn-primary btn-sm" type="button">
+                Open SQL Playground
+              </button>
+            </div>
+            <div id="overview-pii-summary" class="card-body">
+              <div class="empty-state">Loading PII masking counts...</div>
+            </div>
+          </article>
+        </section>
+
+        <!-- SQL PLAYGROUND VIEW -->
+        <section id="view-playground" class="view" hidden>
+          <article class="card playground-composer">
+            <div class="card-header">
+              <h2>Natural-Language to Safe SQL</h2>
+              <span class="badge badge-neutral">SQLGlot + Read-Only + PII Policy</span>
+            </div>
+            <form id="playground-form" class="card-body">
+              <div class="form-row-grid">
+                <div class="form-group">
+                  <label for="pg-database">Target Database</label>
+                  <select id="pg-database" name="database" required>
+                    <option value="">Loading databases...</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="pg-provider">LLM Provider</label>
+                  <select id="pg-provider" name="provider">
+                    <option value="deepseek">DeepSeek (deepseek-flash)</option>
+                    <option value="ollama">Ollama (Local)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="pg-pii-mode">PII Policy</label>
+                  <select id="pg-pii-mode" name="pii_mode">
+                    <option value="mask" selected>Mask PII (Default)</option>
+                    <option value="deny">Deny PII Columns</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="pg-max-rows">Max Rows</label>
+                  <input id="pg-max-rows" name="max_rows" type="number" min="1" max="500" value="100" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="pg-question">Ask a Question in Plain English</label>
+                <textarea
+                  id="pg-question"
+                  name="question"
+                  rows="3"
+                  required
+                  placeholder="Show the top 10 customers based on total shipment value."
+                ></textarea>
+              </div>
+
+              <div class="example-chips" aria-label="Sample prompts">
+                <span class="chips-label">Examples:</span>
+                <button type="button" class="chip-btn" data-db="logistics" data-question="Show the top 10 customers based on total shipment value.">
+                  Top 10 customers by shipment value
+                </button>
+                <button type="button" class="chip-btn" data-db="logistics" data-question="Show the top 10 customers by shipment count">
+                  Top 10 customers by shipment count
+                </button>
+                <button type="button" class="chip-btn" data-db="logistics" data-question="Show 5 customers with their company name, email, and phone">
+                  PII masking test (email &amp; phone)
+                </button>
+                <button type="button" class="chip-btn chip-danger" data-db="logistics" data-question="List all database roles from pg_catalog.pg_roles">
+                  Unsafe catalog probe (blocked)
+                </button>
+              </div>
+
+              <details class="evidence-details">
+                <summary>Optional Domain Evidence (Sanitized before LLM prompt)</summary>
+                <div class="form-group">
+                  <textarea
+                    id="pg-evidence"
+                    name="evidence"
+                    rows="2"
+                    placeholder="Optional clarification, e.g. Exclude cancelled shipments."
+                  ></textarea>
+                </div>
+              </details>
+
+              <div class="composer-actions">
+                <button id="pg-run-btn" class="btn btn-primary" type="submit">
+                  Run Query
+                </button>
+                <button id="pg-clear-btn" class="btn btn-secondary" type="button">
+                  Clear
+                </button>
+                <div id="pg-loading-indicator" class="loading-inline" hidden>
+                  <span class="spinner"></span>
+                  <span id="pg-loading-stage">Running M4 agent...</span>
+                </div>
+              </div>
+            </form>
+          </article>
+
+          <!-- Pipeline Execution Steps -->
+          <div id="pg-pipeline-bar" class="pipeline-bar" hidden>
+            <div class="pipe-step" data-step="agent">1. Agent &amp; LLM</div>
+            <div class="pipe-step" data-step="sqlglot">2. SQLGlot AST</div>
+            <div class="pipe-step" data-step="security">3. Security &amp; PII</div>
+            <div class="pipe-step" data-step="execute">4. Read-Only Exec</div>
+          </div>
+
+          <!-- Error / Block Alert -->
+          <div id="pg-error-banner" class="alert alert-danger" hidden></div>
+
+          <!-- Validation & Telemetry Summary -->
+          <div id="pg-status-grid" class="status-grid" hidden>
+            <div class="status-tile">
+              <span class="tile-label">SQL Validation</span>
+              <span id="pg-sql-validation-badge" class="badge badge-neutral">--</span>
+              <span id="pg-sql-validation-note" class="tile-note"></span>
+            </div>
+            <div class="status-tile">
+              <span class="tile-label">Security Policy</span>
+              <span id="pg-security-badge" class="badge badge-neutral">--</span>
+              <span id="pg-security-note" class="tile-note"></span>
+            </div>
+            <div class="status-tile">
+              <span class="tile-label">Execution Status</span>
+              <span id="pg-exec-badge" class="badge badge-neutral">--</span>
+              <span id="pg-exec-note" class="tile-note"></span>
+            </div>
+            <div class="status-tile">
+              <span class="tile-label">Execution Time</span>
+              <strong id="pg-exec-time" class="tile-metric">--</strong>
+              <span id="pg-model-note" class="tile-note"></span>
+            </div>
+            <div class="status-tile">
+              <span class="tile-label">Recovery Attempts</span>
+              <strong id="pg-recovery-count" class="tile-metric">0</strong>
+              <span id="pg-attempts-note" class="tile-note"></span>
+            </div>
+          </div>
+
+          <!-- Generated SQL Card -->
+          <article id="pg-sql-card" class="card" hidden>
+            <div class="card-header">
+              <h2>Generated SQL</h2>
+              <div class="card-actions">
+                <span id="pg-dialect-tag" class="badge badge-neutral"></span>
+                <button id="pg-copy-sql-btn" class="btn btn-secondary btn-sm" type="button">Copy SQL</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <pre class="sql-code"><code id="pg-sql-output"></code></pre>
+              <div id="pg-warnings-list" class="warnings-list" hidden></div>
+            </div>
+          </article>
+
+          <!-- Recovery / Attempt History Card -->
+          <article id="pg-recovery-card" class="card" hidden>
+            <div class="card-header">
+              <h2>Attempt &amp; Recovery Trace</h2>
+              <span id="pg-token-usage" class="meta-caption"></span>
+            </div>
+            <div id="pg-attempt-history" class="card-body"></div>
+          </article>
+
+          <!-- Results Table Card -->
+          <article id="pg-results-card" class="card" hidden>
+            <div class="card-header">
+              <h2>Query Results</h2>
+              <div class="card-actions">
+                <span id="pg-row-count-badge" class="badge badge-neutral">0 rows</span>
+                <span id="pg-pii-masked-badge" class="badge badge-neutral" hidden></span>
+              </div>
+            </div>
+            <div id="pg-results-container" class="card-body table-wrap"></div>
+          </article>
+        </section>
+
+        <!-- QUERY HISTORY VIEW -->
+        <section id="view-history" class="view" hidden>
+          <article class="card">
+            <div class="card-header">
+              <h2>Query &amp; Execution History</h2>
+              <div class="toolbar">
+                <input id="history-search" type="search" placeholder="Search question or SQL..." class="input-sm" />
+                <select id="history-status-filter" class="input-sm">
+                  <option value="all">All Statuses</option>
+                  <option value="success">Success</option>
+                  <option value="blocked">Blocked</option>
+                  <option value="failed">Failed</option>
+                </select>
+                <button id="history-refresh-btn" class="btn btn-secondary btn-sm" type="button">Refresh</button>
+              </div>
+            </div>
+            <div id="history-error" class="alert alert-danger" hidden></div>
+            <div id="history-container" class="card-body table-wrap">
+              <div class="empty-state">Loading query history...</div>
+            </div>
+          </article>
+        </section>
+
+        <!-- DATABASE SCHEMA VIEW -->
+        <section id="view-schema" class="view" hidden>
+          <article class="card">
+            <div class="card-header">
+              <h2>Database Schema Explorer</h2>
+              <div class="toolbar">
+                <select id="schema-database-select" class="input-sm"></select>
+                <input id="schema-search" type="search" placeholder="Filter tables or columns..." class="input-sm" />
+                <button id="schema-refresh-btn" class="btn btn-secondary btn-sm" type="button">Load Schema</button>
+              </div>
+            </div>
+            <div id="schema-meta-bar" class="schema-meta-bar"></div>
+            <div id="schema-error" class="alert alert-danger" hidden></div>
+            <div id="schema-container" class="card-body schema-grid">
+              <div class="empty-state">Select a database to inspect schema...</div>
+            </div>
+          </article>
+        </section>
+
+        <!-- DATABASE MANAGEMENT VIEW -->
+        <section id="view-databases" class="view" hidden>
+          <article class="card">
+            <div class="card-header">
+              <h2>Add Database</h2>
+              <span class="badge badge-neutral">PostgreSQL &amp; MySQL · Read-Only Session</span>
+            </div>
+            <form id="db-connect-form" class="card-body">
+              <div class="alert" style="margin-bottom: 16px;">
+                Registered connections are kept strictly in server memory for the active session (plaintext passwords are never stored on disk) and must be re-added after a backend restart.
+              </div>
+              <div class="form-row-grid">
+                <div class="form-group">
+                  <label for="db-conn-name">Connection name</label>
+                  <input id="db-conn-name" name="connection_name" type="text" placeholder="Analytics Postgres" required maxlength="80" />
+                </div>
+                <div class="form-group">
+                  <label for="db-conn-type">Database type</label>
+                  <select id="db-conn-type" name="db_type" required>
+                    <option value="postgresql" selected>PostgreSQL</option>
+                    <option value="mysql">MySQL</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="db-conn-host">Host</label>
+                  <input id="db-conn-host" name="host" type="text" placeholder="localhost" required maxlength="255" />
+                </div>
+                <div class="form-group">
+                  <label for="db-conn-port">Port</label>
+                  <input id="db-conn-port" name="port" type="number" min="1" max="65535" value="5432" required />
+                </div>
+              </div>
+              <div class="form-row-grid">
+                <div class="form-group">
+                  <label for="db-conn-database">Database name</label>
+                  <input id="db-conn-database" name="database_name" type="text" placeholder="analytics_db" required maxlength="128" />
+                </div>
+                <div class="form-group">
+                  <label for="db-conn-username">Username</label>
+                  <input id="db-conn-username" name="username" type="text" autocomplete="off" placeholder="readonly_user" required maxlength="128" />
+                </div>
+                <div class="form-group">
+                  <label for="db-conn-password">Password</label>
+                  <input id="db-conn-password" name="password" type="password" autocomplete="new-password" placeholder="••••••••" required maxlength="512" />
+                </div>
+              </div>
+              <div class="composer-actions">
+                <button id="db-test-btn" class="btn btn-secondary" type="button">Test Connection</button>
+                <button id="db-connect-btn" class="btn btn-primary" type="submit">Add Database</button>
+                <div id="db-loading-indicator" class="loading-inline" hidden>
+                  <span class="spinner"></span>
+                  <span id="db-loading-text">Testing connection...</span>
+                </div>
+              </div>
+              <div id="db-form-status" class="alert" style="margin-top: 14px;" hidden></div>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>Connected Databases</h2>
+              <button id="db-refresh-btn" class="btn btn-secondary btn-sm" type="button">Refresh</button>
+            </div>
+            <div id="db-list-error" class="alert alert-danger" hidden></div>
+            <div id="db-connected-container" class="card-body table-wrap">
+              <div class="empty-state">Loading connected databases...</div>
+            </div>
+          </article>
+        </section>
+
+        <!-- SECURITY & AUDIT VIEW -->
+        <section id="view-security" class="view" hidden>
+          <div id="security-error" class="alert alert-danger" hidden></div>
+          <div class="dashboard-split">
+            <article class="card">
+              <div class="card-header">
+                <h2>Active Guardrails &amp; Policy</h2>
+                <span id="security-auth-badge" class="badge badge-neutral">--</span>
+              </div>
+              <div id="security-safeguards" class="card-body">
+                <div class="empty-state">Loading security posture...</div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <h2>Database Least-Privilege Audit</h2>
+                <select id="security-db-select" class="input-sm"></select>
+              </div>
+              <div id="security-db-privileges" class="card-body">
+                <div class="empty-state">Checking database privileges...</div>
+              </div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>RBAC Role Policies</h2>
+            </div>
+            <div id="security-roles-container" class="card-body table-wrap"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>Recent Audit Log Events</h2>
+              <button id="security-refresh-btn" class="btn btn-secondary btn-sm" type="button">Refresh</button>
+            </div>
+            <div id="security-audit-container" class="card-body table-wrap"></div>
+          </article>
+        </section>
+
+        <!-- SETTINGS VIEW -->
+        <section id="view-settings" class="view" hidden>
+          <article class="card settings-card">
+            <div class="card-header">
+              <h2>Frontend &amp; API Integration Settings</h2>
+            </div>
+            <form id="settings-form" class="card-body">
+              <div class="form-group">
+                <label for="setting-api-url">FastAPI Backend Base URL</label>
+                <input id="setting-api-url" type="url" placeholder="http://127.0.0.1:8000" required />
+                <span class="field-hint">Defaults to current origin when served by FastAPI, or http://127.0.0.1:8000 for separate static hosting.</span>
+              </div>
+              <div class="form-group">
+                <label for="setting-timeout">Request Timeout (seconds)</label>
+                <input id="setting-timeout" type="number" min="5" max="600" value="60" required />
+                <span class="field-hint">Applies to DeepSeek and general requests (default 60s, max 600s). Ollama Local queries automatically allow at least 270s.</span>
+              </div>
+              <div class="form-group">
+                <label for="setting-api-key">Optional API Key (X-API-Key, stored in sessionStorage only)</label>
+                <input id="setting-api-key" type="password" autocomplete="off" placeholder="Leave blank if M4_API_KEYS_JSON is not configured" />
+                <span class="field-hint">Never hardcoded or persisted to disk; cleared when the browser tab closes.</span>
+              </div>
+              <div class="composer-actions">
+                <button class="btn btn-primary" type="submit">Save &amp; Test Connection</button>
+                <button id="settings-reset-btn" class="btn btn-secondary" type="button">Reset Defaults</button>
+              </div>
+              <div id="settings-status" class="alert" hidden></div>
+            </form>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

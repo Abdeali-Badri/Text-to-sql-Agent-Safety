@@ -44,6 +44,51 @@ def check_database_privileges(database_url: str | None = None) -> dict:
                     "checks": {"query_only": rows},
                 }
 
+            if dialect == "mysql":
+                connection.execute(text("SET SESSION TRANSACTION READ ONLY"))
+                cur = _rows(
+                    connection,
+                    "SELECT CURRENT_USER(), DATABASE(), @@SESSION.transaction_read_only, @@GLOBAL.read_only",
+                )
+                priv_rows = _rows(
+                    connection,
+                    """
+                    SELECT PRIVILEGE_TYPE
+                    FROM information_schema.USER_PRIVILEGES
+                    WHERE PRIVILEGE_TYPE IN ('INSERT', 'UPDATE', 'DELETE', 'CREATE', 'DROP', 'ALTER', 'SUPER')
+                    """,
+                )
+                schema_privs = _rows(
+                    connection,
+                    """
+                    SELECT TABLE_SCHEMA, PRIVILEGE_TYPE
+                    FROM information_schema.SCHEMA_PRIVILEGES
+                    WHERE TABLE_SCHEMA = DATABASE()
+                      AND PRIVILEGE_TYPE IN ('INSERT', 'UPDATE', 'DELETE', 'CREATE', 'DROP', 'ALTER')
+                    """,
+                )
+                cur_row = cur[0] if cur else [None, None, 0, 0]
+                writable_privs = sorted(
+                    {str(r[0]) for r in priv_rows} | {f"{r[0]}:{r[1]}" for r in schema_privs}
+                )
+                tx_ro_val = bool(cur_row[2])
+                global_ro_val = bool(cur_row[3])
+                return {
+                    "database_url": mask_database_url(database_url),
+                    "dialect": dialect,
+                    "current_user": cur_row[0],
+                    "default_transaction_read_only": "on" if global_ro_val else "off",
+                    "transaction_read_only": "on" if tx_ro_val else "off",
+                    "writable_tables": writable_privs,
+                    "owned_tables": [],
+                    "database_privileges": {
+                        "global_read_only": global_ro_val,
+                        "session_read_only": tx_ro_val,
+                    },
+                    "least_privilege": tx_ro_val and not writable_privs,
+                    "checks": {"current": cur, "writable_privileges": writable_privs},
+                }
+
             connection.execute(text("SET TRANSACTION READ ONLY"))
             current = _rows(
                 connection,

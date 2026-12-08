@@ -21,6 +21,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from app.llm.llm_router import route_request_with_metadata
 from app.schema.data_profiler import profile_database
 from app.schema.schema_extractor import extract_schema
+from app.security.errors import PolicyError
 from app.sql_engine.dialect import detect_dialect, get_database_url
 from app.sql_engine.sql_validator import validate_sql
 
@@ -1113,14 +1114,19 @@ def generate_sql_with_metadata(
     total_latency_ms = float(llm_meta.get("latency_ms") or 0.0)
     refinements_used = 0
 
-    contract_check = verify_sql_semantics(
-        parsed["sql"],
-        dialect=dialect,
-        schema=database_context["raw_schema"],
-        question=question,
-        parsed_structured=parsed["structured"],
-        contract=output_contract,
-    )
+    try:
+        contract_check = verify_sql_semantics(
+            parsed["sql"],
+            dialect=dialect,
+            schema=database_context["raw_schema"],
+            question=question,
+            parsed_structured=parsed["structured"],
+            contract=output_contract,
+        )
+    except PolicyError as exc:
+        if not hasattr(exc, "generated_sql"):
+            setattr(exc, "generated_sql", parsed["sql"])
+        raise
 
     if not contract_check["verified"] and max_refinements > 0 and not error_feedback:
         feedback_lines = "\n".join(f"- {issue}" for issue in contract_check["issues"])
@@ -1147,14 +1153,19 @@ def generate_sql_with_metadata(
             structured_json=structured_json,
         )
         repaired_parsed = parse_structured_response(repair_meta["content"])
-        repaired_check = verify_sql_semantics(
-            repaired_parsed["sql"],
-            dialect=dialect,
-            schema=database_context["raw_schema"],
-            question=question,
-            parsed_structured=repaired_parsed["structured"],
-            contract=output_contract,
-        )
+        try:
+            repaired_check = verify_sql_semantics(
+                repaired_parsed["sql"],
+                dialect=dialect,
+                schema=database_context["raw_schema"],
+                question=question,
+                parsed_structured=repaired_parsed["structured"],
+                contract=output_contract,
+            )
+        except PolicyError as exc:
+            if not hasattr(exc, "generated_sql"):
+                setattr(exc, "generated_sql", repaired_parsed["sql"])
+            raise
         total_usage = _merge_usage(total_usage, repair_meta.get("usage"))
         total_latency_ms = round(total_latency_ms + float(repair_meta.get("latency_ms") or 0.0), 2)
         refinements_used = 1
