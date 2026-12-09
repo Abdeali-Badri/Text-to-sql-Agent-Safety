@@ -2,7 +2,7 @@ from __future__ import annotations
 import sys
 import time
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable   # Any -> the value can be of any data type, Callable -> Value is expected to behave like a function.
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
@@ -13,21 +13,19 @@ from app.recovery.policy import is_retryable
 from app.sql_engine.dialect import get_database_url
 from app.sql_engine.sql_executor import execute_sql
 
-MAX_RETRIES = 3
+MAX_RETRIES = 3  # Agent is allowed to make a max of 3 recovery attempts before giving up and raising an error.
 
 
-class AgentRunError(RuntimeError):
-    """Wraps a failed or blocked agent run with full attempt and validation context."""
-
+class AgentRunError(RuntimeError):      # RuntimeError -> You are creating your own exception that inherits from Python's RuntimeError
     def __init__(
         self,
-        cause: Exception,
+        cause: Exception,      # Original error that occured.
         *,
-        sql: str | None = None,
-        attempts: int = 1,
+        sql: str | None = None, # sql query associalted with the error.
+        attempts: int = 1, 
         recovery_attempts: int = 0,
         attempt_history: list[dict[str, Any]] | None = None,
-        generation: dict[str, Any] | None = None,
+        generation: dict[str, Any] | None = None,   # info returned by sql generator
         total_tokens: int = 0,
         elapsed_ms: float = 0.0,
     ):
