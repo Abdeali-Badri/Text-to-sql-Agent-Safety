@@ -149,7 +149,7 @@ async function requestJson(path, { method = "GET", body = null, timeoutMs = null
       );
     }
     throw new ApiError(
-      `Unable to reach FastAPI backend at ${cfg.baseUrl}. Check that the server is running.`,
+      `Network error: ${err?.name || "Unknown"} - ${err?.message || String(err)} | URL: ${cfg.baseUrl}${path}`,
       { status: 0 }
     );
   } finally {
